@@ -65,7 +65,7 @@ const _EVENT_REGISTRY: Dictionary = {
 		"candidates": ["sfx_throw_pastel_forte.ogg", "sfx_throw_pastel_forte.wav", "sfx_throw_pastel.ogg", "sfx_throw.wav"],
 		"pitch_min": 0.95,
 		"pitch_max": 1.05,
-		"volume_db": -4.0,
+		"volume_db": -7.0,
 		"bus": BUS_SFX,
 	},
 	&"throw_guarana": {
@@ -87,6 +87,21 @@ const _EVENT_REGISTRY: Dictionary = {
 		"pitch_min": 0.96,
 		"pitch_max": 1.04,
 		"volume_db": -2.0,
+		"bus": BUS_SFX,
+	},
+	&"critical_alert": {
+		"candidates": ["sfx_critical_alert.ogg", "sfx_critical_alert.wav"],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": -2.0,
+		"bus": BUS_SFX,
+		"cooldown": 1.5,
+	},
+	&"player_defeat": {
+		"candidates": ["sfx_player_defeat.ogg", "sfx_player_defeat.wav"],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": -1.5,
 		"bus": BUS_SFX,
 	},
 	&"poca_step": {
@@ -122,6 +137,13 @@ const _EVENT_REGISTRY: Dictionary = {
 		"pitch_min": 1.0,
 		"pitch_max": 1.0,
 		"volume_db": -3.0,
+		"bus": BUS_SFX,
+	},
+	&"meter_full": {
+		"candidates": ["sfx_meter_full.ogg", "sfx_meter_full.wav"],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": -2.0,
 		"bus": BUS_SFX,
 	},
 	&"checkpoint_orelhao": {
@@ -323,14 +345,14 @@ const _EVENT_REGISTRY: Dictionary = {
 		"candidates": ["amb_moenda_vitoria.ogg", "amb_moenda_vitoria.wav"],
 		"pitch_min": 1.0,
 		"pitch_max": 1.0,
-		"volume_db": -6.0,
+		"volume_db": -7.0,
 		"bus": BUS_MUSIC,
 	},
 	&"heartbeat_low_hp": {
 		"candidates": ["sfx_heartbeat_low_hp.ogg", "sfx_heartbeat_low_hp.wav"],
 		"pitch_min": 1.0,
 		"pitch_max": 1.0,
-		"volume_db": -4.0,
+		"volume_db": -3.5,
 		"bus": BUS_SFX,
 	},
 }
@@ -373,6 +395,7 @@ var _current_lpf_hz: float = NORMAL_LPF_HZ
 var _current_music_duck_db: float = 0.0
 
 var _was_paused: bool = false
+var _was_critical_hp: bool = false
 var _boss_music_active: bool = false
 var _last_scene_id: int = 0
 var _web_audio_unlocked: bool = false
@@ -502,6 +525,10 @@ func play_executive_dash() -> void:
 		var voice_id: StringName = &"executivo_rodizio_01" if (_executive_voice_index % 2 == 0) else &"executivo_rodizio_02"
 		_executive_voice_index += 1
 		play_voice(voice_id, false)
+
+
+func play_meter_full() -> void:
+	play_sfx(&"meter_full")
 
 
 func play_bgm(track_id: StringName, crossfade_sec: float = 0.45) -> void:
@@ -803,7 +830,7 @@ func _start_ambience(event_id: StringName) -> void:
 	var vol_db: float = 0.0
 	if _EVENT_REGISTRY.has(event_id):
 		var entry: Dictionary = _EVENT_REGISTRY[event_id]
-		vol_db = float(entry.get("volume_db", -6.0))
+		vol_db = float(entry.get("volume_db", -7.0))
 	_current_ambience_id = event_id
 	_ambience_active = true
 	_ambience_player.stream = stream
@@ -837,7 +864,7 @@ func _start_heartbeat() -> void:
 	var entry: Dictionary = _EVENT_REGISTRY[&"heartbeat_low_hp"]
 	_heartbeat_active = true
 	_heartbeat_player.stream = stream
-	_heartbeat_player.volume_db = float(entry.get("volume_db", -4.0))
+	_heartbeat_player.volume_db = float(entry.get("volume_db", -3.5))
 	_heartbeat_player.pitch_scale = 1.0
 	_heartbeat_player.play()
 
@@ -871,16 +898,25 @@ func _connect_game_manager() -> void:
 		gm.connect("boss_defeated", _on_boss_defeated)
 	if gm.has_signal("player_died"):
 		gm.connect("player_died", _on_player_died)
+	if gm.has_signal("pastel_forte_ready"):
+		gm.connect("pastel_forte_ready", _on_meter_full)
+	if gm.has_signal("meter_full"):
+		gm.connect("meter_full", _on_meter_full)
 
 
 func _on_level_started(_level_index: int, _title: String, _clock_label: String) -> void:
 	_boss_music_active = false
+	_was_critical_hp = false
 	_stop_ambience()
 	play_bgm(&"bgm_level")
 
 
 func _on_health_changed(new_hp: int, _max_hp: int) -> void:
-	if new_hp != 1:
+	if new_hp == 1 and not _was_critical_hp:
+		_was_critical_hp = true
+		play_sfx(&"critical_alert")
+	elif new_hp != 1:
+		_was_critical_hp = false
 		_stop_heartbeat()
 
 
@@ -906,11 +942,17 @@ func _start_boss_epic_transition() -> void:
 
 func _on_boss_defeated() -> void:
 	_boss_music_active = false
-	stop_bgm(0.6)
+	play_bgm(&"bgm_victory", 1.0)
 
 
 func _on_player_died() -> void:
+	_was_critical_hp = false
 	_stop_heartbeat()
+	play_sfx(&"player_defeat")
+
+
+func _on_meter_full() -> void:
+	play_meter_full()
 
 
 func _sync_scene_context() -> void:
@@ -928,11 +970,13 @@ func _sync_scene_context() -> void:
 	var scene_path: String = scene.scene_file_path
 	if scene_path.ends_with("main_menu.tscn"):
 		_boss_music_active = false
+		_was_critical_hp = false
 		_stop_ambience()
 		_stop_heartbeat()
 		play_bgm(&"bgm_menu")
 	elif scene_path.ends_with("victory_screen.tscn"):
 		_boss_music_active = false
+		_was_critical_hp = false
 		_stop_heartbeat()
 		play_bgm(&"bgm_victory")
 		_start_ambience(&"amb_moenda")

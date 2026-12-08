@@ -38,11 +38,12 @@ func _on_body_entered(_body: Node2D) -> void:
 	_collected = true
 	set_deferred("monitoring", false)
 	visible = false
-	if not GameManager.heal_player(heal_amount):
+	var healed: bool = GameManager.heal_player(heal_amount)
+	if not healed:
 		GameManager.add_score(full_hp_bonus_score)
 	var am: Node = get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("play_sfx"):
-		am.play_sfx(&"pickup_guarana")
+		am.play_sfx(&"caldo_heal" if healed else &"pickup_guarana")
 		queue_free()
 		return
 	if sfx_path != "" and ResourceLoader.exists(sfx_path):
