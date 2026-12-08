@@ -38,6 +38,11 @@ func _on_body_entered(_body: Node2D) -> void:
 	set_deferred("monitoring", false)
 	visible = false
 	GameManager.activate_triple_shot(duration)
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_sfx"):
+		am.play_sfx(&"powerup_bandeja")
+		queue_free()
+		return
 	if sfx_path != "" and ResourceLoader.exists(sfx_path):
 		var stream: AudioStream = load(sfx_path) as AudioStream
 		if stream != null:

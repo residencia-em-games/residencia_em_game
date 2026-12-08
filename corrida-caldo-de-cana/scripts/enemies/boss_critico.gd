@@ -51,6 +51,7 @@ func activate_boss() -> void:
 		return
 	_activated = true
 	_notify_boss_hp()
+	_play_audio_voice(&"boss_intro", true)
 	_begin_next_telegraph()
 
 
@@ -128,7 +129,8 @@ func take_damage(amount: int = 1) -> void:
 		activate_boss()
 
 	hp = maxi(0, hp - amount)
-	_play_sfx(SFX_HIT_PATH)
+	if hp > 0:
+		_play_audio_sfx(&"pastel_hit", SFX_HIT_PATH)
 	_trigger_hit_flash()
 	_notify_boss_hp()
 
@@ -155,8 +157,14 @@ func _begin_next_telegraph() -> void:
 			AttackType.SHOCKWAVE:
 				telegraph_label.text = "! ONDA !"
 
-	if _pending_attack == AttackType.CHARGE:
-		_play_sfx(SFX_BOSS_CHARGE_PATH)
+	match _pending_attack:
+		AttackType.CHARGE:
+			_play_audio_sfx(&"boss_charge", SFX_BOSS_CHARGE_PATH)
+			_play_audio_voice(&"boss_charge_vo")
+		AttackType.THROW_PLATES:
+			_play_audio_voice(&"boss_plates_vo")
+		AttackType.SHOCKWAVE:
+			_play_audio_sfx(&"boss_shockwave", SFX_BOSS_CHARGE_PATH)
 
 
 func _execute_pending_attack(player: Node2D) -> void:
@@ -199,6 +207,7 @@ func _spawn_plate(index: int) -> void:
 	parent_node.add_child(proj)
 	if proj.has_method("setup"):
 		proj.setup("plate", vel, damage)
+	_play_audio_sfx(&"plate_throw")
 
 
 func _spawn_shockwaves() -> void:
@@ -223,7 +232,8 @@ func _defeat_boss() -> void:
 	if gm and gm.has_method("notify_boss_defeated"):
 		gm.notify_boss_defeated()
 
-	_play_satisfied_fade(score_value, 32.0)
+	_play_audio_voice(&"boss_defeated_vo", true)
+	_play_satisfied_fade(score_value, 32.0, false)
 
 
 func _notify_boss_hp() -> void:
