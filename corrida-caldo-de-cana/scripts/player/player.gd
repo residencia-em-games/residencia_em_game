@@ -15,6 +15,7 @@ const SFX_DAMAGE_PATH: String = "res://assets/audio/sfx_damage.wav"
 const BASE_VISUALS_Y: float = 32.0
 const FOOT_OFFSET_Y: float = 32.0
 const SHADOW_MAX_DISTANCE: float = 180.0
+const POCA_STEP_INTERVAL: float = 0.32
 
 @export var move_speed: float = 260.0
 @export var slow_speed: float = 130.0
@@ -50,6 +51,7 @@ var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
 var _anim_scale: Vector2 = Vector2.ONE
 var _recoil_offset: Vector2 = Vector2.ZERO
+var _poca_step_timer: float = 0.0
 
 @onready var _visuals: Node2D = $Visuals
 @onready var _fallback_rect: ColorRect = $Visuals/FallbackRect
@@ -98,6 +100,7 @@ func _physics_process(delta: float) -> void:
 	if on_floor_now and not _was_on_floor:
 		_anim_scale = Vector2(1.22, 0.78)
 		_emit_dust_burst()
+		_play_audio_sfx(&"land_soft")
 	_was_on_floor = on_floor_now
 
 	_update_state()
@@ -105,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	if _hurt_timer <= 0.0 and _shoot_cooldown_timer <= 0.0 and Input.is_action_pressed("shoot"):
 		_shoot()
 
+	_update_poca_step_audio(delta)
 	_update_procedural_animation(delta)
 	_update_contact_shadow()
 	_update_particles()
@@ -121,7 +125,7 @@ func take_damage(amount: int = 1, knockback_dir: float = 0.0) -> void:
 	_invincibility_timer = invincibility_duration
 	_hurt_timer = hurt_duration
 	_anim_scale = Vector2(1.18, 0.82)
-	_play_sfx(_sfx_damage)
+	_play_audio_sfx(&"player_damage", _sfx_damage)
 
 	var kb_sign: float = signf(knockback_dir)
 	if is_zero_approx(kb_sign):
@@ -181,6 +185,7 @@ func _reset_motion_state() -> void:
 	_walk_phase = 0.0
 	_anim_scale = Vector2.ONE
 	_recoil_offset = Vector2.ZERO
+	_poca_step_timer = 0.0
 	_visuals.position = Vector2(0.0, BASE_VISUALS_Y)
 	_visuals.scale = Vector2.ONE
 	_visuals.rotation = 0.0
@@ -213,6 +218,26 @@ func _assign_sfx_stream(player: AudioStreamPlayer, path: String) -> void:
 func _play_sfx(player: AudioStreamPlayer) -> void:
 	if player.stream != null:
 		player.play()
+
+
+func _play_audio_sfx(event_id: StringName, fallback_player: AudioStreamPlayer = null) -> void:
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_sfx"):
+		am.play_sfx(event_id)
+	elif fallback_player != null:
+		_play_sfx(fallback_player)
+
+
+func _update_poca_step_audio(delta: float) -> void:
+	var walking_in_puddle: bool = _is_slowed and is_on_floor() and absf(velocity.x) > 20.0 and _hurt_timer <= 0.0
+	if not walking_in_puddle:
+		_poca_step_timer = 0.0
+		return
+	if _poca_step_timer <= 0.0:
+		_play_audio_sfx(&"poca_step")
+		_poca_step_timer = POCA_STEP_INTERVAL
+	else:
+		_poca_step_timer = maxf(0.0, _poca_step_timer - delta)
 
 
 func _update_timers(delta: float) -> void:
@@ -265,7 +290,7 @@ func _handle_jump_and_drop() -> void:
 		_coyote_timer = 0.0
 		_anim_scale = Vector2(0.84, 1.18)
 		_emit_dust_burst()
-		_play_sfx(_sfx_jump)
+		_play_audio_sfx(&"jump", _sfx_jump)
 
 	if Input.is_action_just_released("jump") and velocity.y < jump_cut_threshold:
 		velocity.y *= jump_cut_multiplier
@@ -421,10 +446,10 @@ func _shoot() -> void:
 		var spread_rad: float = deg_to_rad(triple_shot_spread_deg)
 		for angle_offset in [-spread_rad, 0.0, spread_rad]:
 			_spawn_projectile(aim_dir.rotated(angle_offset))
+		_play_audio_sfx(&"throw_pastel_forte", _sfx_throw)
 	else:
 		_spawn_projectile(aim_dir)
-
-	_play_sfx(_sfx_throw)
+		_play_audio_sfx(&"throw_pastel", _sfx_throw)
 
 
 func _spawn_projectile(shot_dir: Vector2) -> void:

@@ -18,6 +18,11 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 
 GameManager="*res://scripts/autoload/GameManager.gd"
+AudioManager="*res://scripts/autoload/AudioManager.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 

@@ -63,7 +63,8 @@ func take_damage(amount: int = 1) -> void:
 		return
 
 	hp -= amount
-	_play_sfx(SFX_HIT_PATH)
+	if hp > 0:
+		_play_audio_sfx(&"pastel_hit", SFX_HIT_PATH)
 	_trigger_hit_flash()
 
 	if state == State.PATROL and hp > 0:

@@ -143,6 +143,24 @@ func _play_sfx(path: String) -> void:
 			sfx_player.play()
 
 
+func _get_audio_manager() -> Node:
+	return get_node_or_null("/root/AudioManager")
+
+
+func _play_audio_sfx(event_id: StringName, fallback_path: String = "") -> void:
+	var am := _get_audio_manager()
+	if am != null and am.has_method("play_sfx"):
+		am.play_sfx(event_id)
+	elif fallback_path != "":
+		_play_sfx(fallback_path)
+
+
+func _play_audio_voice(event_id: StringName, bypass_cooldown: bool = false) -> void:
+	var am := _get_audio_manager()
+	if am != null and am.has_method("play_voice"):
+		am.play_voice(event_id, bypass_cooldown)
+
+
 func _check_contact_damage() -> void:
 	if not damage_area or is_defeated:
 		return
@@ -183,9 +201,14 @@ func _award_score(points: int) -> void:
 		gm.add_score(points)
 
 
-func _play_satisfied_fade(points: int, jump_height: float = 26.0) -> void:
+func _play_satisfied_fade(points: int, jump_height: float = 26.0, play_satisfied_sfx: bool = true) -> void:
 	_disable_combat_collisions()
 	_award_score(points)
+
+	if play_satisfied_sfx:
+		var am := _get_audio_manager()
+		if am != null and am.has_method("play_enemy_satisfied"):
+			am.play_enemy_satisfied(self)
 
 	var heart := Node2D.new()
 	heart.set_script(HEART_SCRIPT)

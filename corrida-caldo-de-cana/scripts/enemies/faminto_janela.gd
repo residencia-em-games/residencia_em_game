@@ -64,7 +64,8 @@ func take_damage(amount: int = 1) -> void:
 		return
 
 	hp -= amount
-	_play_sfx(SFX_HIT_PATH)
+	if hp > 0:
+		_play_audio_sfx(&"pastel_hit", SFX_HIT_PATH)
 	_trigger_hit_flash()
 
 	if hp <= 0:
@@ -104,6 +105,7 @@ func _throw_plate(player: Node2D) -> void:
 	if proj.has_method("setup"):
 		proj.setup("plate", Vector2(vx, vy), damage)
 	_squash_scale = Vector2(1.16, 0.86)
+	_play_audio_sfx(&"plate_throw")
 
 
 func _become_satisfied() -> void:

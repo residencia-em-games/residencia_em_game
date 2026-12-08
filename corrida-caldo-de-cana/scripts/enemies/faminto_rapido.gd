@@ -85,7 +85,8 @@ func take_damage(amount: int = 1) -> void:
 		return
 
 	hp -= amount
-	_play_sfx(SFX_HIT_PATH)
+	if hp > 0:
+		_play_audio_sfx(&"pastel_hit", SFX_HIT_PATH)
 	_trigger_hit_flash()
 
 	if hp <= 0:
@@ -104,6 +105,9 @@ func _start_telegraph(player: Node2D) -> void:
 		_update_facing(dx)
 	if telegraph_label:
 		telegraph_label.visible = true
+	var am := _get_audio_manager()
+	if am != null and am.has_method("play_executive_telegraph"):
+		am.play_executive_telegraph()
 
 
 func _start_dash() -> void:
@@ -114,6 +118,9 @@ func _start_dash() -> void:
 	_set_dash_dust(true)
 	if telegraph_label:
 		telegraph_label.visible = false
+	var am := _get_audio_manager()
+	if am != null and am.has_method("play_executive_dash"):
+		am.play_executive_dash()
 
 
 func _start_cooldown() -> void:

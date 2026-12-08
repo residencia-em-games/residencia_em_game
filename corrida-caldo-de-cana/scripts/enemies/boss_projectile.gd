@@ -76,9 +76,18 @@ func _on_body_entered(body: Node2D) -> void:
 		if dir == 0.0:
 			dir = signf(body.global_position.x - global_position.x)
 		body.take_damage(damage, dir)
+		if mode == "plate":
+			_play_plate_break()
 		queue_free()
 		return
 
 	# Shockwaves hug the ground and must not be blocked by the floor (World layer 1)
 	if mode == "plate" and not body.is_in_group("inimigos"):
+		_play_plate_break()
 		queue_free()
+
+
+func _play_plate_break() -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_sfx"):
+		am.play_sfx(&"plate_break")

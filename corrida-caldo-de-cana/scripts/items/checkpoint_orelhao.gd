@@ -66,6 +66,10 @@ func _on_body_entered(_body: Node2D) -> void:
 	_play_status_animation()
 
 	GameManager.set_checkpoint(global_position)
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_sfx"):
+		am.play_sfx(&"checkpoint_orelhao")
+		return
 	if sfx_path != "" and ResourceLoader.exists(sfx_path):
 		var stream: AudioStream = load(sfx_path) as AudioStream
 		if stream != null:
