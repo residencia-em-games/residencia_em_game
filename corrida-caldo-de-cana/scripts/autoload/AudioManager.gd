@@ -21,6 +21,7 @@ const SFX_POOL_SIZE := 12
 const VOICE_COOLDOWN_SEC := 2.2
 const SILENT_DB := -45.0
 const DSP_LERP_SPEED := 6.0
+const DSP_DECEL_LERP_SPEED := 1.6
 
 const DEFAULT_MUSIC_BUS_DB := -10.0
 const DEFAULT_SFX_BUS_DB := 0.0
@@ -31,8 +32,8 @@ const NORMAL_LPF_HZ := 20500.0
 const PAUSE_LPF_HZ := 1200.0
 const CRITICAL_LPF_HZ := 900.0
 const PAUSE_DUCK_DB := -7.0
-const CRITICAL_PITCH := 0.88
-const TURBO_PITCH := 1.18
+const CRITICAL_PITCH := 0.94
+const TURBO_PITCH := 1.14
 const NORMAL_PITCH := 1.0
 
 const BUTTON_WIRED_META := &"_audio_manager_wired"
@@ -195,6 +196,13 @@ const _EVENT_REGISTRY: Dictionary = {
 		"volume_db": -1.5,
 		"bus": BUS_SFX,
 	},
+	&"boss_transition": {
+		"candidates": ["sfx_boss_transition.ogg", "sfx_boss_transition.wav"],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": -1.0,
+		"bus": BUS_SFX,
+	},
 	# Voices
 	&"executivo_rodizio_01": {
 		"candidates": ["vo_executivo_rodizio_01.ogg", "vo_executivo_rodizio_01.wav"],
@@ -238,6 +246,13 @@ const _EVENT_REGISTRY: Dictionary = {
 		"volume_db": 0.0,
 		"bus": BUS_VOICE,
 	},
+	&"turbo_transition": {
+		"candidates": ["sfx_turbo_transition.ogg", "sfx_turbo_transition.wav"],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": -8.0,
+		"bus": BUS_SFX,
+	},
 	# UI
 	&"ui_hover": {
 		"candidates": ["sfx_ui_hover.ogg", "sfx_ui_hover.wav"],
@@ -278,6 +293,13 @@ const _EVENT_REGISTRY: Dictionary = {
 	},
 	&"bgm_level": {
 		"candidates": ["bgm_corrida_piseiro_16bit.ogg", "bgm_corrida_piseiro_16bit.wav"],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": 0.0,
+		"bus": BUS_MUSIC,
+	},
+	&"bgm_level_turbo": {
+		"candidates": ["bgm_corrida_piseiro_turbo_16bit.ogg", "bgm_corrida_piseiro_16bit.ogg"],
 		"pitch_min": 1.0,
 		"pitch_max": 1.0,
 		"volume_db": 0.0,
@@ -429,6 +451,8 @@ func play_sfx(event_id: StringName, custom_pitch: float = -1.0, volume_offset_db
 	var player: AudioStreamPlayer = _acquire_sfx_player()
 	if player == null:
 		return
+	if event_id == &"level_complete":
+		stop_bgm(0.25)
 	player.stream = stream
 	player.volume_db = base_vol_db + volume_offset_db
 	player.pitch_scale = pitch
@@ -503,6 +527,7 @@ func play_bgm(track_id: StringName, crossfade_sec: float = 0.45) -> void:
 	_configure_stream_loop(stream)
 	_kill_bgm_tween()
 
+	var old_id: StringName = _current_bgm_id
 	var old_player: AudioStreamPlayer = _active_bgm_player
 	var new_player: AudioStreamPlayer = _inactive_bgm_player
 	_active_bgm_player = new_player
@@ -514,24 +539,43 @@ func play_bgm(track_id: StringName, crossfade_sec: float = 0.45) -> void:
 		var entry: Dictionary = _EVENT_REGISTRY[track_id]
 		target_db = float(entry.get("volume_db", 0.0))
 
+	var start_pos: float = 0.0
+	if old_player.playing and old_player.stream != null:
+		var is_turbo_pair: bool = (old_id == &"bgm_level" and track_id == &"bgm_level_turbo") or (old_id == &"bgm_level_turbo" and track_id == &"bgm_level")
+		if is_turbo_pair:
+			var old_len: float = old_player.stream.get_length()
+			var new_len: float = stream.get_length()
+			if old_len > 0.1 and new_len > 0.1:
+				var ratio: float = clampf(old_player.get_playback_position() / old_len, 0.0, 0.999)
+				start_pos = ratio * new_len
+
 	new_player.stream = stream
 	new_player.pitch_scale = _current_music_pitch
 
 	if crossfade_sec <= 0.01:
 		old_player.stop()
 		new_player.volume_db = target_db
-		new_player.play()
+		new_player.play(start_pos)
 		return
 
+	var old_was_playing: bool = old_player.playing
+	var old_start_lin: float = db_to_linear(old_player.volume_db) if old_was_playing else 0.0
+	var target_lin: float = db_to_linear(target_db)
+
 	new_player.volume_db = SILENT_DB
-	new_player.play()
+	new_player.play(start_pos)
 
 	_bgm_tween = create_tween()
 	_bgm_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_bgm_tween.set_parallel(true)
-	_bgm_tween.tween_property(new_player, "volume_db", target_db, crossfade_sec)
-	if old_player.playing:
-		_bgm_tween.tween_property(old_player, "volume_db", SILENT_DB, crossfade_sec)
+	_bgm_tween.tween_method(func(t: float) -> void:
+		var gain_in: float = sin(t * PI * 0.5) * target_lin
+		if is_instance_valid(new_player):
+			new_player.volume_db = linear_to_db(maxf(gain_in, 0.0056))
+		if old_was_playing and is_instance_valid(old_player) and old_player.playing:
+			var gain_out: float = cos(t * PI * 0.5) * old_start_lin
+			old_player.volume_db = linear_to_db(maxf(gain_out, 0.0056))
+	, 0.0, 1.0, crossfade_sec)
+	if old_was_playing:
 		_bgm_tween.chain().tween_callback(old_player.stop)
 
 
@@ -843,7 +887,21 @@ func _on_health_changed(new_hp: int, _max_hp: int) -> void:
 func _on_boss_hp_changed(boss_hp: int, _boss_max_hp: int) -> void:
 	if boss_hp > 0 and not _boss_music_active:
 		_boss_music_active = true
-		play_bgm(&"bgm_boss", 0.5)
+		_start_boss_epic_transition()
+
+
+func _start_boss_epic_transition() -> void:
+	play_sfx(&"boss_transition")
+	stop_bgm(0.32)
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		play_bgm(&"bgm_boss", 0.35)
+		return
+	var timer: SceneTreeTimer = tree.create_timer(0.46, true)
+	timer.timeout.connect(func() -> void:
+		if _boss_music_active:
+			play_bgm(&"bgm_boss", 0.35)
+	)
 
 
 func _on_boss_defeated() -> void:
@@ -906,16 +964,31 @@ func _update_dynamic_dsp(delta: float) -> void:
 		var hp_val: Variant = gm.get("hp")
 		if hp_val is int:
 			current_hp = int(hp_val)
-		var turbo_val: Variant = gm.get("turbo_timer")
-		if turbo_val is float:
-			current_turbo_timer = float(turbo_val)
+		var powerup_val: Variant = gm.get("powerup_timer")
+		if powerup_val is float:
+			current_turbo_timer = float(powerup_val)
+		else:
+			var turbo_val: Variant = gm.get("turbo_timer")
+			if turbo_val is float:
+				current_turbo_timer = float(turbo_val)
 
 	var target_duck_db: float = 0.0
 	var target_lpf_hz: float = NORMAL_LPF_HZ
 	var target_pitch: float = NORMAL_PITCH
 	var want_heartbeat: bool = false
 
-	# Prioridade DSP: Pause > 1 HP Crítico > Turbo > Normal
+	# Alterna suavemente entre BGM normal (108 BPM) e Turbo (142 BPM mesmo tom) com sincronia de compasso
+	if not is_paused and is_level_active and not _boss_music_active:
+		if current_turbo_timer > 0.0 and current_hp > 1:
+			if _current_bgm_id == &"bgm_level":
+				play_sfx(&"turbo_transition")
+				play_bgm(&"bgm_level_turbo", 0.35)
+		elif _current_bgm_id == &"bgm_level_turbo":
+			play_bgm(&"bgm_level", 0.45)
+	elif not is_level_active and _current_bgm_id == &"bgm_level_turbo":
+		play_bgm(&"bgm_level", 0.35)
+
+	# Prioridade DSP: Pause > 1 HP Crítico > Turbo (fallback p/ Boss) > Normal
 	if is_paused:
 		target_duck_db = PAUSE_DUCK_DB
 		target_lpf_hz = PAUSE_LPF_HZ
@@ -929,7 +1002,7 @@ func _update_dynamic_dsp(delta: float) -> void:
 	elif is_level_active and current_turbo_timer > 0.0:
 		target_duck_db = 0.0
 		target_lpf_hz = NORMAL_LPF_HZ
-		target_pitch = TURBO_PITCH
+		target_pitch = TURBO_PITCH if _boss_music_active else NORMAL_PITCH
 		want_heartbeat = false
 	else:
 		target_duck_db = 0.0
@@ -938,7 +1011,9 @@ func _update_dynamic_dsp(delta: float) -> void:
 		want_heartbeat = false
 
 	var weight: float = clampf(delta * DSP_LERP_SPEED, 0.0, 1.0)
-	_current_music_pitch = lerpf(_current_music_pitch, target_pitch, weight)
+	var pitch_speed: float = DSP_DECEL_LERP_SPEED if target_pitch < _current_music_pitch else DSP_LERP_SPEED
+	var pitch_weight: float = clampf(delta * pitch_speed, 0.0, 1.0)
+	_current_music_pitch = lerpf(_current_music_pitch, target_pitch, pitch_weight)
 	_current_lpf_hz = lerpf(_current_lpf_hz, target_lpf_hz, weight)
 	_current_music_duck_db = lerpf(_current_music_duck_db, target_duck_db, weight)
 

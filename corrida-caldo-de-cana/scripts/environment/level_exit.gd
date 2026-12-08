@@ -25,7 +25,8 @@ func _on_body_entered(_body: Node2D) -> void:
 		return
 	_triggered = true
 	set_deferred("monitoring", false)
+	var is_final_level: bool = (GameManager.current_level_index + 1) >= GameManager.LEVELS.size()
 	var am: Node = get_node_or_null("/root/AudioManager")
-	if am != null and am.has_method("play_sfx"):
+	if am != null and am.has_method("play_sfx") and not is_final_level:
 		am.play_sfx(&"level_complete")
 	GameManager.complete_level()
