@@ -1,0 +1,31 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/boss_projectile.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_proj"]
+resource_local_to_scene = true
+size = Vector2(26, 12)
+
+[node name="BossProjectile" type="Area2D"]
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_script")
+
+[node name="PlateVisual" type="ColorRect" parent="."]
+offset_left = -14.0
+offset_top = -6.0
+offset_right = 14.0
+offset_bottom = 6.0
+pivot_offset = Vector2(14, 6)
+color = Color(0.96, 0.96, 0.92, 1)
+
+[node name="ShockwaveVisual" type="ColorRect" parent="."]
+visible = false
+offset_left = -20.0
+offset_top = -12.0
+offset_right = 20.0
+offset_bottom = 12.0
+color = Color(1, 0.42, 0.15, 0.95)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_proj")

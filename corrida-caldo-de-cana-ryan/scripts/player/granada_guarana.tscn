@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bfl6x3mbit76f"]
+
+[ext_resource type="Script" uid="uid://cajtsh838fnrs" path="res://scripts/player/granada_guarana.gd" id="1_n3k0y"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lwvut"]
+radius = 12.0
+
+[node name="GranadaGuarana" type="Area2D" unique_id=50525158]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("1_n3k0y")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=15204224]
+
+[node name="FallbackRect" type="ColorRect" parent="Visuals" unique_id=349269427]
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+color = Color(0.522809, 0.3389784, 1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=325701099]
+shape = SubResource("CircleShape2D_lwvut")
