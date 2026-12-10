@@ -2,24 +2,29 @@ extends "res://scripts/enemies/enemy_base.gd"
 
 enum State { PATROL, CHASE, SATISFIED }
 
-const SPRITE_PATH := "res://assets/sprites/faminto_basico.png"
+const GARRAFA_SCENE := preload("res://scenes/enemies/boss_projectile.tscn")
 
+@export var sprite_path: String = "res://assets/sprites/faminto_basico.png"
 @export var move_speed: float = 135.0
 @export var patrol_speed: float = 72.0
 @export var patrol_range: float = 110.0
 @export var max_hp: int = 2
 @export var detection_range: float = 820.0
 @export var score_value: int = 100
+@export var joga_garrafa: bool = false
+@export var intervalo_garrafa: float = 2.0
+@export var alcance_garrafa: float = 450.0
 
 var state: State = State.PATROL
 var _patrol_origin_x: float = 0.0
 var _patrol_dir: float = -1.0
-
+var _timer_garrafa: float = 0.0
 
 func _ready() -> void:
-	_init_enemy(SPRITE_PATH, max_hp)
+	_init_enemy(sprite_path, max_hp)
 	_patrol_origin_x = global_position.x
 	_update_facing(_patrol_dir)
+	_timer_garrafa = intervalo_garrafa
 
 
 func _physics_process(delta: float) -> void:
@@ -29,6 +34,12 @@ func _physics_process(delta: float) -> void:
 
 	_apply_gravity(delta)
 	var player := _get_player()
+	
+	if joga_garrafa and player and global_position.distance_to(player.global_position) <= alcance_garrafa:
+		_timer_garrafa -= delta
+		if _timer_garrafa <= 0.0:
+			_timer_garrafa = intervalo_garrafa
+			_jogar_garrafa(signf(player.global_position.x - global_position.x))
 
 	match state:
 		State.PATROL:
@@ -57,6 +68,17 @@ func _physics_process(delta: float) -> void:
 	_update_procedural_anim(delta, velocity.x, move_speed, false)
 	_check_contact_damage()
 
+func _jogar_garrafa(dir: float) -> void:
+	var parent_node := get_parent()
+	if not parent_node:
+		return
+	var proj := GARRAFA_SCENE.instantiate()
+	proj.global_position = global_position + Vector2(dir * 30.0, -20.0)
+	var vel := Vector2(dir * 300.0, -120.0)
+	parent_node.add_child(proj)
+	if proj.has_method("setup"):
+		proj.setup("plate", vel, damage)
+	_play_audio_sfx(&"tiozao_throw")
 
 func take_damage(amount: int = 1) -> void:
 	if state == State.SATISFIED:

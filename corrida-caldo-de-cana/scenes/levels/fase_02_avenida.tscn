@@ -1,181 +1,195 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene format=4 uid="uid://cl3rumk5t5d1y"]
 
-[ext_resource type="Script" path="res://scripts/levels/level_controller.gd" id="1_ctrl"]
-[ext_resource type="Script" path="res://scripts/levels/level_tile_layout.gd" id="2_layout"]
-[ext_resource type="TileSet" path="res://resources/tileset_cidade.tres" id="3_tileset"]
+[ext_resource type="Script" uid="uid://cp2gv12gj2qk2" path="res://scripts/levels/level_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" uid="uid://c2jjskkaa2f07" path="res://scripts/levels/level_tile_layout.gd" id="2_layout"]
+[ext_resource type="TileSet" uid="uid://dg0oskhxmw2ey" path="res://resources/tileset_cidade.tres" id="3_tileset"]
 [ext_resource type="PackedScene" path="res://scenes/environment/parallax_cidade.tscn" id="4_parallax"]
 [ext_resource type="PackedScene" path="res://scenes/environment/fachada_predio.tscn" id="5_fachada"]
 [ext_resource type="PackedScene" path="res://scenes/environment/plataforma_oneway.tscn" id="6_plat"]
 [ext_resource type="PackedScene" path="res://scenes/environment/carro_bloco.tscn" id="7_carro"]
 [ext_resource type="PackedScene" path="res://scenes/environment/level_exit.tscn" id="8_exit"]
 [ext_resource type="PackedScene" path="res://scenes/items/checkpoint_orelhao.tscn" id="9_orelhao"]
-[ext_resource type="PackedScene" path="res://scenes/items/item_guarana.tscn" id="10_guarana"]
+[ext_resource type="PackedScene" uid="uid://cfaro4u1m3ye6" path="res://scenes/items/item_guarana.tscn" id="10_guarana"]
+[ext_resource type="PackedScene" uid="uid://dh01lt34hoa7" path="res://scenes/items/item_caldo_cana.tscn" id="11_7glhd"]
 [ext_resource type="PackedScene" path="res://scenes/items/item_bandeja_extra.tscn" id="11_bandeja"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/faminto_basico.tscn" id="12_basico"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/faminto_rapido.tscn" id="13_rapido"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/faminto_janela.tscn" id="14_janela"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="15_player"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="16_hud"]
+[ext_resource type="PackedScene" uid="uid://d4mqtsqu3tq0n" path="res://scenes/enemies/inimigo_rapido.tscn" id="11_l4nvj"]
+[ext_resource type="PackedScene" uid="uid://dd3g3uicj71eu" path="res://scenes/enemies/inimigo_basico.tscn" id="12_basico"]
+[ext_resource type="PackedScene" uid="uid://d0uu7fqywmtsr" path="res://scenes/enemies/inimigo_crianca.tscn" id="13_7glhd"]
+[ext_resource type="PackedScene" uid="uid://ft5qc1y0vey7" path="res://scenes/enemies/inimigo_tiozao.tscn" id="14_rwqc7"]
+[ext_resource type="PackedScene" uid="uid://ba7tgrfxmujux" path="res://scenes/player/player.tscn" id="15_player"]
+[ext_resource type="PackedScene" uid="uid://qc40d5uelky7" path="res://scenes/ui/hud.tscn" id="16_hud"]
 
-[node name="Fase02Avenida" type="Node2D"]
+[node name="Fase02Avenida" type="Node2D" unique_id=1230379421]
 script = ExtResource("1_ctrl")
 level_width_px = 7040
-level_height_px = 720
 
-[node name="ParallaxCidade" parent="." instance=ExtResource("4_parallax")]
+[node name="ParallaxCidade" parent="." unique_id=608966761 instance=ExtResource("4_parallax")]
 theme_name = "avenida"
 
-[node name="TileMapLayer_Terrain" type="TileMapLayer" parent="."]
+[node name="TileMapLayer_Terrain" type="TileMapLayer" parent="." unique_id=1315731384]
+tile_map_data = PackedByteArray("AAD//wAAAgAAAAAAAAD//wEAAgAAAAAAAAD//wIAAgAAAAAAAAD//wMAAgAAAAAAAAD//wQAAgAAAAAAAAD//wUAAgAAAAAAAAD//wYAAgAAAAAAAAD//wcAAgAAAAAAAAD//wgAAgAAAAAAAAD//wkAAgAAAAAAAAD//woAAgAAAAAAAAD//wsAAgAAAAAAAABuAAAAAgAAAAAAAABuAAEAAgAAAAAAAABuAAIAAgAAAAAAAABuAAMAAgAAAAAAAABuAAQAAgAAAAAAAABuAAUAAgAAAAAAAABuAAYAAgAAAAAAAABuAAcAAgAAAAAAAABuAAgAAgAAAAAAAABuAAkAAgAAAAAAAABuAAoAAgAAAAAAAABuAAsAAgAAAAAAAAAAAAoAAAAAAAAAAAABAAoAAAAAAAAAAAACAAoAAAAAAAAAAAADAAoAAAAAAAAAAAAEAAoAAAAAAAAAAAAFAAoAAAAAAAAAAAAGAAoAAAAAAAAAAAAHAAoAAAAAAAAAAAAIAAoAAAAAAAAAAAAJAAoAAAAAAAAAAAAKAAoAAAAAAAAAAAALAAoAAAAAAAAAAAAMAAoAAAAAAAAAAAANAAoAAAAAAAAAAAAOAAoAAAAAAAAAAAAPAAoAAAAAAAAAAAAQAAoAAAAAAAAAAAARAAoAAAAAAAAAAAASAAoAAAAAAAAAAAATAAoAAAAAAAAAAAAUAAoAAAAAAAAAAAAVAAoAAAAAAAAAAAAWAAoAAAAAAAAAAAAXAAoAAAAAAAAAAAAYAAoAAAAAAAAAAAAZAAoAAAAAAAAAAAAaAAoAAAAAAAAAAAAbAAoAAAAAAAAAAAAcAAoAAAAAAAAAAAAdAAoAAAAAAAAAAAAeAAoAAAAAAAAAAAAfAAoAAAAAAAAAAAAgAAoAAAAAAAAAAAAhAAoAAAAAAAAAAAAiAAoAAAAAAAAAAAAjAAoAAAAAAAAAAAAkAAoAAAAAAAAAAAAlAAoAAAAAAAAAAAAmAAoAAAAAAAAAAAAnAAoAAAAAAAAAAAAoAAoAAAAAAAAAAAApAAoAAAAAAAAAAAAqAAoAAAAAAAAAAAArAAoAAAAAAAAAAAAsAAoAAAAAAAAAAAAtAAoAAAAAAAAAAAAuAAoAAAAAAAAAAAAvAAoAAAAAAAAAAAAwAAoAAAAAAAAAAAAxAAoAAAAAAAAAAAAyAAoAAAAAAAAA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")
 tile_set = ExtResource("3_tileset")
 script = ExtResource("2_layout")
 level_id = "fase_02"
 
-[node name="Environment" type="Node2D" parent="."]
+[node name="Environment" type="Node2D" parent="." unique_id=600165558]
 
-[node name="FachadaPredio_1" parent="Environment" instance=ExtResource("5_fachada")]
+[node name="FachadaPredio_1" parent="Environment" unique_id=1356120824 instance=ExtResource("5_fachada")]
 position = Vector2(1312, 640)
-width = 320.0
 height = 360.0
 wall_color = Color(0.85, 0.82, 0.76, 1)
-style = "comercio"
 
-[node name="FachadaPredio_2" parent="Environment" instance=ExtResource("5_fachada")]
+[node name="FachadaPredio_2" parent="Environment" unique_id=2029906595 instance=ExtResource("5_fachada")]
 position = Vector2(1728, 640)
 width = 360.0
 height = 420.0
 wall_color = Color(0.76, 0.79, 0.84, 1)
 style = "predio"
 
-[node name="FachadaPredio_3" parent="Environment" instance=ExtResource("5_fachada")]
+[node name="FachadaPredio_3" parent="Environment" unique_id=364917997 instance=ExtResource("5_fachada")]
 position = Vector2(3744, 640)
 width = 340.0
 height = 370.0
 wall_color = Color(0.9, 0.78, 0.64, 1)
-style = "comercio"
 
-[node name="FachadaPredio_4" parent="Environment" instance=ExtResource("5_fachada")]
+[node name="FachadaPredio_4" parent="Environment" unique_id=1082530051 instance=ExtResource("5_fachada")]
 position = Vector2(5056, 640)
 width = 340.0
 height = 420.0
 wall_color = Color(0.82, 0.75, 0.72, 1)
 style = "predio"
 
-[node name="FachadaPredio_5" parent="Environment" instance=ExtResource("5_fachada")]
+[node name="FachadaPredio_5" parent="Environment" unique_id=1994183259 instance=ExtResource("5_fachada")]
 position = Vector2(6080, 640)
 width = 340.0
 height = 380.0
 wall_color = Color(0.93, 0.82, 0.65, 1)
 style = "sobrado"
 
-[node name="CarroBloco_1" parent="Environment" instance=ExtResource("7_carro")]
+[node name="CarroBloco_1" parent="Environment" unique_id=1774984736 instance=ExtResource("7_carro")]
 position = Vector2(1024, 592)
 
-[node name="PlataformaOneway_1" parent="Environment" instance=ExtResource("6_plat")]
+[node name="PlataformaOneway_1" parent="Environment" unique_id=1637831969 instance=ExtResource("6_plat")]
 position = Vector2(1312, 524)
 
-[node name="PlataformaOneway_2" parent="Environment" instance=ExtResource("6_plat")]
+[node name="PlataformaOneway_2" parent="Environment" unique_id=329912273 instance=ExtResource("6_plat")]
 position = Vector2(1728, 524)
 
-[node name="CarroBloco_2" parent="Environment" instance=ExtResource("7_carro")]
+[node name="CarroBloco_2" parent="Environment" unique_id=2079071818 instance=ExtResource("7_carro")]
 position = Vector2(2880, 592)
 
-[node name="PlataformaOneway_3" parent="Environment" instance=ExtResource("6_plat")]
+[node name="PlataformaOneway_3" parent="Environment" unique_id=1648937367 instance=ExtResource("6_plat")]
 position = Vector2(3744, 524)
 
-[node name="CarroBloco_3" parent="Environment" instance=ExtResource("7_carro")]
+[node name="CarroBloco_3" parent="Environment" unique_id=232719441 instance=ExtResource("7_carro")]
 position = Vector2(4736, 592)
 
-[node name="PlataformaOneway_4" parent="Environment" instance=ExtResource("6_plat")]
+[node name="PlataformaOneway_4" parent="Environment" unique_id=1625399842 instance=ExtResource("6_plat")]
 position = Vector2(5056, 444)
 
-[node name="CarroBloco_4" parent="Environment" instance=ExtResource("7_carro")]
+[node name="CarroBloco_4" parent="Environment" unique_id=1964149161 instance=ExtResource("7_carro")]
 position = Vector2(5440, 592)
 
-[node name="PlataformaOneway_5" parent="Environment" instance=ExtResource("6_plat")]
+[node name="PlataformaOneway_5" parent="Environment" unique_id=1704744113 instance=ExtResource("6_plat")]
 position = Vector2(6080, 524)
 
-[node name="LevelExit" parent="Environment" instance=ExtResource("8_exit")]
+[node name="LevelExit" parent="Environment" unique_id=159539273 instance=ExtResource("8_exit")]
 position = Vector2(6880, 544)
 
-[node name="Checkpoints" type="Node2D" parent="."]
+[node name="Checkpoints" type="Node2D" parent="." unique_id=1992177727]
 
-[node name="CheckpointOrelhao_1" parent="Checkpoints" instance=ExtResource("9_orelhao")]
+[node name="CheckpointOrelhao_1" parent="Checkpoints" unique_id=1845551263 instance=ExtResource("9_orelhao")]
 position = Vector2(2368, 576)
 
-[node name="CheckpointOrelhao_2" parent="Checkpoints" instance=ExtResource("9_orelhao")]
+[node name="CheckpointOrelhao_2" parent="Checkpoints" unique_id=2087746490 instance=ExtResource("9_orelhao")]
 position = Vector2(4352, 576)
 
-[node name="Items" type="Node2D" parent="."]
+[node name="Items" type="Node2D" parent="." unique_id=1567840371]
 
-[node name="ItemBandejaExtra_1" parent="Items" instance=ExtResource("11_bandeja")]
+[node name="ItemGuarana" parent="Items" unique_id=1319190902 instance=ExtResource("10_guarana")]
+position = Vector2(2700, 488)
+
+[node name="ItemBandejaExtra_1" parent="Items" unique_id=1658578386 instance=ExtResource("11_bandeja")]
 position = Vector2(1728, 484)
 
-[node name="ItemGuarana_1" parent="Items" instance=ExtResource("10_guarana")]
+[node name="ItemCaldoDeCana2" parent="Items" unique_id=537047203 instance=ExtResource("11_7glhd")]
 position = Vector2(3456, 612)
 
-[node name="ItemGuarana_2" parent="Items" instance=ExtResource("10_guarana")]
+[node name="ItemCaldoDeCana" parent="Items" unique_id=38126215 instance=ExtResource("11_7glhd")]
 position = Vector2(5056, 408)
 
-[node name="ItemBandejaExtra_2" parent="Items" instance=ExtResource("11_bandeja")]
+[node name="ItemBandejaExtra_2" parent="Items" unique_id=1363476558 instance=ExtResource("11_bandeja")]
 position = Vector2(5760, 612)
 
-[node name="Enemies" type="Node2D" parent="."]
+[node name="Enemies" type="Node2D" parent="." unique_id=1789787160]
 
-[node name="FamintoBasico_1" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(704, 608)
-
-[node name="FamintoBasico_2" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(1024, 540)
-
-[node name="FamintoJanela_1" parent="Enemies" instance=ExtResource("14_janela")]
-position = Vector2(1259, 376)
-
-[node name="FamintoBasico_3" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(1376, 608)
-
-[node name="FamintoBasico_4" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(1728, 480)
-
-[node name="FamintoJanela_2" parent="Enemies" instance=ExtResource("14_janela")]
-position = Vector2(1788, 386)
-
-[node name="FamintoBasico_5" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(2048, 608)
-
-[node name="FamintoRapido_1" parent="Enemies" instance=ExtResource("13_rapido")]
+[node name="FamintoRapido" parent="Enemies" unique_id=416609234 instance=ExtResource("11_l4nvj")]
 position = Vector2(3200, 608)
 
-[node name="FamintoJanela_3" parent="Enemies" instance=ExtResource("14_janela")]
-position = Vector2(3687, 367)
-
-[node name="FamintoBasico_6" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(3712, 608)
-
-[node name="FamintoBasico_7" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(4032, 608)
-
-[node name="FamintoBasico_8" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(4736, 540)
-
-[node name="FamintoRapido_2" parent="Enemies" instance=ExtResource("13_rapido")]
+[node name="FamintoRapido2" parent="Enemies" unique_id=1122710946 instance=ExtResource("11_l4nvj")]
 position = Vector2(5248, 608)
 
-[node name="FamintoBasico_9" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(5440, 540)
-
-[node name="FamintoBasico_10" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(6080, 480)
-
-[node name="FamintoJanela_4" parent="Enemies" instance=ExtResource("14_janela")]
-position = Vector2(6136, 408)
-
-[node name="FamintoBasico_11" parent="Enemies" instance=ExtResource("12_basico")]
-position = Vector2(6208, 608)
-
-[node name="FamintoRapido_3" parent="Enemies" instance=ExtResource("13_rapido")]
+[node name="FamintoRapido3" parent="Enemies" unique_id=1563660873 instance=ExtResource("11_l4nvj")]
 position = Vector2(6528, 608)
 
-[node name="Player" parent="." instance=ExtResource("15_player")]
+[node name="InimigoBasico" parent="Enemies" unique_id=2048189018 instance=ExtResource("12_basico")]
+position = Vector2(704, 608)
+
+[node name="InimigoBasico2" parent="Enemies" unique_id=110333563 instance=ExtResource("12_basico")]
+position = Vector2(1024, 540)
+
+[node name="InimigoBasico3" parent="Enemies" unique_id=412929391 instance=ExtResource("12_basico")]
+position = Vector2(1376, 608)
+
+[node name="InimigoBasico4" parent="Enemies" unique_id=2053625812 instance=ExtResource("12_basico")]
+position = Vector2(1728, 480)
+
+[node name="InimigoBasico5" parent="Enemies" unique_id=1899869457 instance=ExtResource("12_basico")]
+position = Vector2(2048, 608)
+
+[node name="InimigoBasico6" parent="Enemies" unique_id=206924610 instance=ExtResource("12_basico")]
+position = Vector2(3712, 608)
+
+[node name="InimigoBasico7" parent="Enemies" unique_id=1378330370 instance=ExtResource("12_basico")]
+position = Vector2(4032, 608)
+
+[node name="InimigoBasico8" parent="Enemies" unique_id=720103892 instance=ExtResource("12_basico")]
+position = Vector2(4736, 540)
+
+[node name="InimigoBasico9" parent="Enemies" unique_id=622130428 instance=ExtResource("12_basico")]
+position = Vector2(5440, 540)
+
+[node name="InimigoBasico10" parent="Enemies" unique_id=1267694109 instance=ExtResource("12_basico")]
+position = Vector2(6080, 480)
+
+[node name="InimigoBasico11" parent="Enemies" unique_id=221157775 instance=ExtResource("12_basico")]
+position = Vector2(6208, 608)
+
+[node name="FamintoCrianca" parent="Enemies" unique_id=47321276 instance=ExtResource("13_7glhd")]
+position = Vector2(2400, 608)
+
+[node name="FamintoCrianca2" parent="Enemies" unique_id=114515467 instance=ExtResource("13_7glhd")]
+position = Vector2(2460, 608)
+
+[node name="FamintoCrianca3" parent="Enemies" unique_id=1524895769 instance=ExtResource("13_7glhd")]
+position = Vector2(2520, 608)
+
+[node name="FamintoCrianca4" parent="Enemies" unique_id=1699328130 instance=ExtResource("13_7glhd")]
+position = Vector2(5000, 608)
+
+[node name="FamintoCrianca5" parent="Enemies" unique_id=1768717393 instance=ExtResource("13_7glhd")]
+position = Vector2(5060, 608)
+
+[node name="FamintoCrianca6" parent="Enemies" unique_id=1597750174 instance=ExtResource("13_7glhd")]
+position = Vector2(5120, 608)
+
+[node name="FamintoTiozao" parent="Enemies" unique_id=694250593 instance=ExtResource("14_rwqc7")]
+position = Vector2(4400, 608)
+
+[node name="FamintoTiozao2" parent="Enemies" unique_id=948593508 instance=ExtResource("14_rwqc7")]
+position = Vector2(5750, 608)
+
+[node name="Player" parent="." unique_id=1653178114 instance=ExtResource("15_player")]
 position = Vector2(160, 608)
 
-[node name="HUD" parent="." instance=ExtResource("16_hud")]
+[node name="HUD" parent="." unique_id=2097188294 instance=ExtResource("16_hud")]

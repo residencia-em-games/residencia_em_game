@@ -1,6 +1,6 @@
 extends Area2D
+## Guarana: vira 1 granada (maximo 2). Se ja estiver cheio, so da pontos.
 
-@export var heal_amount: int = 1
 @export var full_hp_bonus_score: int = 50
 @export var sprite_path: String = "res://assets/sprites/guarana.png"
 @export var sfx_path: String = "res://assets/audio/sfx_guarana.wav"
@@ -38,12 +38,12 @@ func _on_body_entered(_body: Node2D) -> void:
 	_collected = true
 	set_deferred("monitoring", false)
 	visible = false
-	var healed: bool = GameManager.heal_player(heal_amount)
-	if not healed:
+	# NOVO: guarda 1 granada; se ja tem 2, ganha pontos no lugar
+	if not GameManager.add_grenade():
 		GameManager.add_score(full_hp_bonus_score)
 	var am: Node = get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("play_sfx"):
-		am.play_sfx(&"caldo_heal" if healed else &"pickup_guarana")
+		am.play_sfx(&"pickup_guarana")
 		queue_free()
 		return
 	if sfx_path != "" and ResourceLoader.exists(sfx_path):

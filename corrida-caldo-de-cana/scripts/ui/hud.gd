@@ -4,6 +4,8 @@ const CUP_FULL_COLOR := Color(0.45, 0.91, 0.23, 1.0)
 const CUP_EMPTY_COLOR := Color(0.18, 0.22, 0.18, 0.7)
 const POWERUP_MAX_DURATION := 8.0
 
+var _level_title: String = ""
+
 @onready var _cups_container: HBoxContainer = $Root/TopBar/HBox/LeftBox/CupsContainer
 @onready var _powerup_box: HBoxContainer = $Root/TopBar/HBox/LeftBox/PowerupBox
 @onready var _powerup_label: Label = $Root/TopBar/HBox/LeftBox/PowerupBox/PowerupLabel
@@ -102,6 +104,7 @@ func _on_powerup_changed(active: bool, remaining_time: float) -> void:
 
 
 func _on_level_started(_level_index: int, title: String, clock_label: String) -> void:
+	_level_title = title
 	if clock_label != "" and title != "":
 		_level_label.text = "%s — %s" % [clock_label, title]
 	elif title != "":
@@ -119,3 +122,7 @@ func _on_boss_hp_changed(hp: int, max_hp: int) -> void:
 
 func _on_boss_defeated() -> void:
 	_boss_container.visible = false
+
+func _process(_delta: float) -> void:
+	if _level_title != "":
+		_level_label.text = "%s — %s" % [GameManager.get_clock_text(), _level_title]

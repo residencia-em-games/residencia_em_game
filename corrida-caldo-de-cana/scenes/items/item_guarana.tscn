@@ -1,26 +1,26 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cfaro4u1m3ye6"]
 
-[ext_resource type="Script" path="res://scripts/items/item_guarana.gd" id="1_guarana"]
+[ext_resource type="Script" uid="uid://cfx4j3anccm30" path="res://scripts/items/item_guarana.gd" id="1_guarana"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_guarana"]
 size = Vector2(32, 32)
 
-[node name="ItemGuarana" type="Area2D"]
+[node name="ItemGuarana" type="Area2D" unique_id=1319190902]
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("1_guarana")
 
-[node name="FallbackRect" type="ColorRect" parent="."]
+[node name="FallbackRect" type="ColorRect" parent="." unique_id=419122365]
 offset_left = -16.0
 offset_top = -16.0
 offset_right = 16.0
 offset_bottom = 16.0
 color = Color(0.15, 0.8, 0.25, 1)
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=505371507]
 visible = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1680948884]
 shape = SubResource("RectangleShape2D_guarana")
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1541522115]

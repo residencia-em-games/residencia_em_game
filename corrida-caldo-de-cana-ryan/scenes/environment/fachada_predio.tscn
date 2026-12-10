@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/environment/fachada_predio.gd" id="1_fachada"]
-
-[node name="FachadaPredio" type="Node2D"]
-z_index = -5
-script = ExtResource("1_fachada")

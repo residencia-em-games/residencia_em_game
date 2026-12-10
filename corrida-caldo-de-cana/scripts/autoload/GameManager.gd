@@ -10,11 +10,18 @@ signal level_started(level_index: int, title: String, clock_label: String)
 signal player_died()
 signal boss_hp_changed(hp: int, max_hp: int)
 signal boss_defeated()
+signal grenades_changed(count: int)
+signal time_up() # NOVO: avisa que o relógio chegou a 12h00
 
+const MAX_GRENADES := 2 
 const MAX_HP_DEFAULT := 5
 const TRIPLE_SHOT_DURATION := 8.0
+const TURBO_DURATION := 25.0
+const TURBO_MULTIPLIER := 1.4
 const TIME_BONUS_BASE := 100
 const TIME_BONUS_PER_SECOND := 10.0
+const TEMPO_LIMITE := 600.0
+const DEFEAT_SCENE := "res://scenes/ui/defeat_screen.tscn"
 
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const VICTORY_SCENE := "res://scenes/ui/victory_screen.tscn"
@@ -50,6 +57,7 @@ var max_hp: int = MAX_HP_DEFAULT
 var hp: int = MAX_HP_DEFAULT
 var score: int = 0
 var powerup_timer: float = 0.0
+var turbo_timer: float = 0.0
 var respawn_position: Vector2 = Vector2.ZERO
 var initial_spawn_position: Vector2 = Vector2.ZERO
 var has_checkpoint: bool = false
@@ -59,9 +67,10 @@ var last_time_bonus: int = 0
 var current_level_index: int = 0
 var is_level_active: bool = false
 var is_completing_level: bool = false
-
+var grenades: int = 0
 var _last_scene_id: int = 0
 var _player_ref: WeakRef = null
+var time_is_up: bool = false
 
 
 func _ready() -> void:
@@ -77,16 +86,23 @@ func _process(delta: float) -> void:
 	if is_level_active:
 		level_elapsed_time += delta
 		total_elapsed_time += delta
+		if total_elapsed_time >= TEMPO_LIMITE and not time_is_up: # NOVO
+			time_is_up = true # NOVO
+			time_up.emit() # NOVO
+			game_over() # NOVO
 
 	if powerup_timer > 0.0:
 		powerup_timer = maxf(0.0, powerup_timer - delta)
 		powerup_changed.emit(powerup_timer > 0.0, powerup_timer)
+	if turbo_timer > 0.0:
+		turbo_timer = maxf(0.0, turbo_timer - delta)
 
 
 func start_game() -> void:
 	get_tree().paused = false
 	_reset_run_state()
 	_load_scene(String(LEVELS[0]["path"]))
+	time_is_up = false
 
 
 func restart_game() -> void:
@@ -141,10 +157,19 @@ func activate_triple_shot(duration: float = TRIPLE_SHOT_DURATION) -> void:
 	powerup_timer = maxf(powerup_timer, duration)
 	powerup_changed.emit(true, powerup_timer)
 
+func activate_turbo() -> void:
+	turbo_timer = TURBO_DURATION
+
 
 func is_triple_shot_active() -> bool:
 	return powerup_timer > 0.0
 
+func get_speed_multiplier() -> float:
+	if hp == 1:
+		return 0.7
+	if turbo_timer > 0.0:
+		return TURBO_MULTIPLIER
+	return 1.0
 
 func set_checkpoint(pos: Vector2) -> void:
 	respawn_position = pos
@@ -223,6 +248,7 @@ func _reset_run_state() -> void:
 	hp = max_hp
 	score = 0
 	powerup_timer = 0.0
+	turbo_timer = 0.0
 	respawn_position = Vector2.ZERO
 	initial_spawn_position = Vector2.ZERO
 	has_checkpoint = false
@@ -235,6 +261,8 @@ func _reset_run_state() -> void:
 	health_changed.emit(hp, max_hp)
 	score_changed.emit(score)
 	powerup_changed.emit(false, 0.0)
+	grenades = 0
+	grenades_changed.emit(0)
 
 
 func _calculate_time_bonus(level_index: int, elapsed: float) -> int:
@@ -316,3 +344,31 @@ func _find_player() -> Node2D:
 			return by_name
 
 	return null
+	
+func add_grenade() -> bool:
+	if grenades >= MAX_GRENADES:
+		return false
+	grenades += 1
+	grenades_changed.emit(grenades)
+	return true
+
+func use_grenade() -> bool:
+	if grenades <= 0:
+		return false
+	grenades -= 1
+	grenades_changed.emit(grenades)
+	return true
+
+func get_clock_text() -> String:
+	var minutos: int = 45 + int(total_elapsed_time / TEMPO_LIMITE * 15.0)
+	if minutos >= 60:
+		return "12h00"
+	return "11h%02d" % minutos
+
+func game_over() -> void:
+	is_level_active = false
+	get_tree().paused = false
+	if ResourceLoader.exists(DEFEAT_SCENE):
+		call_deferred("_load_scene", DEFEAT_SCENE)
+	else:
+		go_to_main_menu()
