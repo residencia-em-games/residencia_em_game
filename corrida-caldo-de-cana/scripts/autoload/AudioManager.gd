@@ -32,6 +32,7 @@ const NORMAL_LPF_HZ := 20500.0
 const PAUSE_LPF_HZ := 1200.0
 const CRITICAL_LPF_HZ := 900.0
 const PAUSE_DUCK_DB := -7.0
+const VOICE_DUCK_DB := -3.5
 const CRITICAL_PITCH := 0.94
 const TURBO_PITCH := 1.14
 const NORMAL_PITCH := 1.0
@@ -226,6 +227,20 @@ const _EVENT_REGISTRY: Dictionary = {
 		"bus": BUS_SFX,
 	},
 	# Voices
+	&"executivo_rodizio": {
+		"candidates": ["vo_executivo_rodizio_01.ogg", "vo_executivo_rodizio_01.wav"],
+		"variations": [
+			"vo_executivo_rodizio_01.ogg",
+			"vo_executivo_rodizio_02.ogg",
+			"vo_executivo_rodizio_03.ogg",
+			"vo_executivo_rodizio_04.ogg",
+			"vo_executivo_rodizio_05.ogg",
+		],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": 0.0,
+		"bus": BUS_VOICE,
+	},
 	&"executivo_rodizio_01": {
 		"candidates": ["vo_executivo_rodizio_01.ogg", "vo_executivo_rodizio_01.wav"],
 		"pitch_min": 1.0,
@@ -249,6 +264,7 @@ const _EVENT_REGISTRY: Dictionary = {
 	},
 	&"boss_charge_vo": {
 		"candidates": ["vo_boss_charge.ogg", "vo_boss_charge.wav"],
+		"variations": ["vo_boss_charge.ogg", "vo_boss_charge_02.ogg"],
 		"pitch_min": 1.0,
 		"pitch_max": 1.0,
 		"volume_db": 0.0,
@@ -256,6 +272,7 @@ const _EVENT_REGISTRY: Dictionary = {
 	},
 	&"boss_plates_vo": {
 		"candidates": ["vo_boss_plates.ogg", "vo_boss_plates.wav"],
+		"variations": ["vo_boss_plates.ogg", "vo_boss_plates_02.ogg", "vo_boss_plates_03.ogg"],
 		"pitch_min": 1.0,
 		"pitch_max": 1.0,
 		"volume_db": 0.0,
@@ -381,6 +398,8 @@ var _sfx_pool_cursor: int = 0
 var _voice_player: AudioStreamPlayer = null
 var _last_voice_time_sec: float = -100.0
 var _executive_voice_index: int = 0
+var _voice_variation_indices: Dictionary = {}
+var _voice_path_cache: Dictionary = {}
 
 var _ui_player: AudioStreamPlayer = null
 
@@ -433,6 +452,22 @@ func _input(event: InputEvent) -> void:
 		play_bgm(pending_track, 0.25)
 	if _ambience_active and _ambience_player != null and not _ambience_player.playing and _ambience_player.stream != null:
 		_ambience_player.play()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if not (event is InputEventKey):
+		return
+	var key_event: InputEventKey = event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+
+	if key_event.keycode == KEY_F7:
+		var next_exec: int = (int(executive_cue_mode) + 1) % ExecutiveCueMode.size()
+		executive_cue_mode = next_exec as ExecutiveCueMode
+		var exec_names: PackedStringArray = PackedStringArray(["ALERT_AND_VOICE", "ONLY_ALERT", "ONLY_VOICE"])
+		print("AudioManager [Lab F7]: executive_cue_mode = %s" % exec_names[next_exec])
 
 
 # =============================================================================
@@ -492,7 +527,7 @@ func play_voice(event_id: StringName, bypass_cooldown: bool = false) -> void:
 		if (now_sec - _last_voice_time_sec) < VOICE_COOLDOWN_SEC:
 			return
 
-	var stream: AudioStream = _resolve_stream(event_id)
+	var stream: AudioStream = _resolve_voice_stream(event_id)
 	if stream == null:
 		return
 
@@ -522,9 +557,7 @@ func play_executive_telegraph() -> void:
 
 func play_executive_dash() -> void:
 	if executive_cue_mode == ExecutiveCueMode.ALERT_AND_VOICE or executive_cue_mode == ExecutiveCueMode.ONLY_VOICE:
-		var voice_id: StringName = &"executivo_rodizio_01" if (_executive_voice_index % 2 == 0) else &"executivo_rodizio_02"
-		_executive_voice_index += 1
-		play_voice(voice_id, false)
+		play_voice(&"executivo_rodizio", false)
 
 
 func play_meter_full() -> void:
@@ -751,6 +784,58 @@ func _resolve_stream(event_id: StringName) -> AudioStream:
 					return stream
 
 	_stream_cache[event_id] = null
+	return null
+
+
+func _resolve_voice_stream(event_id: StringName) -> AudioStream:
+	if not _EVENT_REGISTRY.has(event_id):
+		return null
+	var entry: Dictionary = _EVENT_REGISTRY[event_id]
+
+	var raw_variations: Variant = entry.get("variations", [])
+	if raw_variations is Array:
+		var variations: Array = raw_variations
+		if not variations.is_empty():
+			var available: Array[AudioStream] = _resolve_voice_file_list(variations)
+			if not available.is_empty():
+				var idx: int = int(_voice_variation_indices.get(event_id, 0)) % available.size()
+				_voice_variation_indices[event_id] = (idx + 1) % available.size()
+				return available[idx]
+
+	var raw_candidates: Variant = entry.get("candidates", [])
+	if raw_candidates is Array:
+		var candidates: Array = raw_candidates
+		for item: Variant in candidates:
+			var rel_path: String = String(item)
+			var stream: AudioStream = _load_cached_stream_by_rel_path(rel_path)
+			if stream != null:
+				return stream
+
+	return _resolve_stream(event_id)
+
+
+func _resolve_voice_file_list(variations: Array) -> Array[AudioStream]:
+	var available: Array[AudioStream] = []
+	for item: Variant in variations:
+		var rel_path: String = String(item)
+		var stream: AudioStream = _load_cached_stream_by_rel_path(rel_path)
+		if stream != null:
+			available.append(stream)
+	return available
+
+
+func _load_cached_stream_by_rel_path(rel_path: String) -> AudioStream:
+	if _voice_path_cache.has(rel_path):
+		var cached: Variant = _voice_path_cache[rel_path]
+		return cached as AudioStream
+	var full_path: String = AUDIO_BASE_DIR + rel_path
+	if ResourceLoader.exists(full_path):
+		var loaded: Resource = load(full_path)
+		if loaded is AudioStream:
+			var stream: AudioStream = loaded as AudioStream
+			_voice_path_cache[rel_path] = stream
+			return stream
+	_voice_path_cache[rel_path] = null
 	return null
 
 
@@ -1053,12 +1138,17 @@ func _update_dynamic_dsp(delta: float) -> void:
 		target_pitch = NORMAL_PITCH
 		want_heartbeat = false
 
+	if not is_paused and _voice_player != null and _voice_player.playing:
+		target_duck_db = VOICE_DUCK_DB
+
 	var weight: float = clampf(delta * DSP_LERP_SPEED, 0.0, 1.0)
 	var pitch_speed: float = DSP_DECEL_LERP_SPEED if target_pitch < _current_music_pitch else DSP_LERP_SPEED
 	var pitch_weight: float = clampf(delta * pitch_speed, 0.0, 1.0)
+	var duck_speed: float = (DSP_LERP_SPEED * 1.4) if target_duck_db < _current_music_duck_db else (DSP_LERP_SPEED * 0.7)
+	var duck_weight: float = clampf(delta * duck_speed, 0.0, 1.0)
 	_current_music_pitch = lerpf(_current_music_pitch, target_pitch, pitch_weight)
 	_current_lpf_hz = lerpf(_current_lpf_hz, target_lpf_hz, weight)
-	_current_music_duck_db = lerpf(_current_music_duck_db, target_duck_db, weight)
+	_current_music_duck_db = lerpf(_current_music_duck_db, target_duck_db, duck_weight)
 
 	if _bgm_a != null:
 		_bgm_a.pitch_scale = _current_music_pitch
