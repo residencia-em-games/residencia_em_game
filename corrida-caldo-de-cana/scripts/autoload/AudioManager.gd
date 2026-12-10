@@ -1011,10 +1011,9 @@ func _update_dynamic_dsp(delta: float) -> void:
 		var powerup_val: Variant = gm.get("powerup_timer")
 		if powerup_val is float:
 			current_turbo_timer = float(powerup_val)
-		else:
-			var turbo_val: Variant = gm.get("turbo_timer")
-			if turbo_val is float:
-				current_turbo_timer = float(turbo_val)
+		var turbo_val: Variant = gm.get("turbo_timer")
+		if turbo_val is float:
+			current_turbo_timer = maxf(current_turbo_timer, float(turbo_val))
 
 	var target_duck_db: float = 0.0
 	var target_lpf_hz: float = NORMAL_LPF_HZ

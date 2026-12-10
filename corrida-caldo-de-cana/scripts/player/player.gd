@@ -34,6 +34,8 @@ const POCA_STEP_INTERVAL: float = 0.32
 @export var triple_shot_spread_deg: float = 15.0
 @export var muzzle_offset: float = 24.0
 @export var projectile_scene: PackedScene = preload("res://scenes/player/pastel_projectile.tscn")
+@export var grenade_scene: PackedScene = preload("res://scripts/player/granada_guarana.tscn")
+@export var grenade_speed: float = 550.0
 
 var current_state: State = State.IDLE
 var facing_dir: int = 1
@@ -64,6 +66,7 @@ var _poca_step_timer: float = 0.0
 @onready var _sfx_jump: AudioStreamPlayer = $SfxJump
 @onready var _sfx_throw: AudioStreamPlayer = $SfxThrow
 @onready var _sfx_damage: AudioStreamPlayer = $SfxDamage
+@onready var _aim_arrow: Node2D = get_node_or_null("SetaMira")
 
 
 func _ready() -> void:
@@ -107,6 +110,10 @@ func _physics_process(delta: float) -> void:
 
 	if _hurt_timer <= 0.0 and _shoot_cooldown_timer <= 0.0 and Input.is_action_pressed("shoot"):
 		_shoot()
+
+	_update_aim_arrow()
+	if _hurt_timer <= 0.0 and Input.is_action_just_pressed("granada"):
+		_throw_grenade()
 
 	_update_poca_step_audio(delta)
 	_update_procedural_animation(delta)
@@ -272,6 +279,9 @@ func _handle_horizontal_movement() -> void:
 		facing_dir = 1 if move_axis > 0.0 else -1
 		_sprite.flip_h = facing_dir < 0
 		var active_speed: float = slow_speed if _is_slowed else move_speed
+		var gm: Node = _get_game_manager()
+		if gm != null and gm.has_method("get_speed_multiplier"):
+			active_speed *= gm.get_speed_multiplier()
 		velocity.x = signf(move_axis) * active_speed
 	else:
 		velocity.x = 0.0
@@ -473,3 +483,35 @@ func _spawn_projectile(shot_dir: Vector2) -> void:
 
 func _get_game_manager() -> Node:
 	return get_node_or_null("/root/GameManager")
+
+
+func _update_aim_arrow() -> void:
+	if _aim_arrow == null:
+		return
+	var gm: Node = _get_game_manager()
+	var has_grenade: bool = gm != null and gm.grenades > 0
+	_aim_arrow.visible = has_grenade
+	if has_grenade:
+		_aim_arrow.rotation = (get_global_mouse_position() - global_position).angle()
+
+
+func _throw_grenade() -> void:
+	var gm: Node = _get_game_manager()
+	if gm == null or not gm.has_method("use_grenade"):
+		return
+	if not gm.use_grenade():
+		return
+
+	var dir: Vector2 = (get_global_mouse_position() - global_position).normalized()
+	var grenade: Node2D = grenade_scene.instantiate() as Node2D
+	if grenade == null:
+		return
+
+	var container: Node = get_tree().current_scene
+	if container == null:
+		container = get_parent()
+	container.add_child(grenade)
+	grenade.global_position = global_position + dir * muzzle_offset
+	if grenade.has_method("setup"):
+		grenade.setup(dir * grenade_speed)
+	_play_audio_sfx(&"throw_guarana", _sfx_throw)

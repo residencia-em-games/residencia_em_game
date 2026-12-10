@@ -2,7 +2,7 @@ extends "res://scripts/enemies/enemy_base.gd"
 
 enum State { WAIT, TELEGRAPH, DASH, COOLDOWN, SATISFIED }
 
-const SPRITE_PATH := "res://assets/sprites/faminto_rapido.png"
+@export var sprite_path: String = "res://assets/sprites/faminto_rapido.png"
 
 @export var dash_speed: float = 270.0
 @export var max_hp: int = 1
@@ -20,7 +20,7 @@ var _dash_elapsed: float = 0.0
 
 
 func _ready() -> void:
-	_init_enemy(SPRITE_PATH, max_hp)
+	_init_enemy(sprite_path, max_hp)
 	if telegraph_label:
 		telegraph_label.visible = false
 
