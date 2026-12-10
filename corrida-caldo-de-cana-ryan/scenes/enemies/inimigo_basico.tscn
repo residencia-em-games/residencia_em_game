@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dd3g3uicj71eu"]
+
+[ext_resource type="Script" uid="uid://dp3nmcavqaltb" path="res://scripts/enemies/faminto_basico.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bvt2qp3baoaot" path="res://scripts/enemies/contact_shadow.gd" id="2_shadow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(36, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_damage"]
+size = Vector2(40, 60)
+
+[node name="InimigoBasico" type="CharacterBody2D" unique_id=2048189018 groups=["inimigos"]]
+collision_layer = 4
+script = ExtResource("1_script")
+
+[node name="ContactShadow" type="Node2D" parent="." unique_id=1595334681]
+z_index = -1
+position = Vector2(0, 32)
+script = ExtResource("2_shadow")
+
+[node name="VisualPivot" type="Node2D" parent="." unique_id=1577673476]
+position = Vector2(0, 32)
+
+[node name="FallbackRect" type="ColorRect" parent="VisualPivot" unique_id=1121123328]
+offset_left = -32.0
+offset_top = -64.0
+offset_right = 32.0
+color = Color(0.85, 0.25, 0.25, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualPivot" unique_id=314137654]
+visible = false
+offset = Vector2(0, -32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=194789447]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="DamageArea" type="Area2D" parent="." unique_id=442383148]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=840421648]
+shape = SubResource("RectangleShape2D_damage")
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="." unique_id=100313266]

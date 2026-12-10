@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://d4mqtsqu3tq0n"]
+
+[ext_resource type="Script" uid="uid://rjj8i5jjq7e2" path="res://scripts/enemies/faminto_rapido.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bvt2qp3baoaot" path="res://scripts/enemies/contact_shadow.gd" id="2_shadow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(34, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_damage"]
+size = Vector2(38, 60)
+
+[node name="FamintoRapido" type="CharacterBody2D" unique_id=416609234 groups=["inimigos"]]
+collision_layer = 4
+script = ExtResource("1_script")
+max_hp = 2
+score_value = 200
+
+[node name="ContactShadow" type="Node2D" parent="." unique_id=269424477]
+z_index = -1
+position = Vector2(0, 32)
+script = ExtResource("2_shadow")
+
+[node name="VisualPivot" type="Node2D" parent="." unique_id=207862864]
+position = Vector2(0, 32)
+
+[node name="FallbackRect" type="ColorRect" parent="VisualPivot" unique_id=2144542738]
+offset_left = -32.0
+offset_top = -64.0
+offset_right = 32.0
+color = Color(0.7068652, 0.575633, 9.62615e-07, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualPivot" unique_id=1192358251]
+visible = false
+offset = Vector2(0, -32)
+
+[node name="DashDust" type="CPUParticles2D" parent="." unique_id=125103647]
+position = Vector2(0, 32)
+emitting = false
+amount = 10
+lifetime = 0.35
+direction = Vector2(-1, -0.5)
+spread = 55.0
+gravity = Vector2(0, 140)
+initial_velocity_min = 25.0
+initial_velocity_max = 75.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color = Color(0.86, 0.8, 0.72, 0.65)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=73340626]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="DamageArea" type="Area2D" parent="." unique_id=1997700055]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=1843453757]
+shape = SubResource("RectangleShape2D_damage")
+
+[node name="TelegraphLabel" type="Label" parent="." unique_id=2023056726]
+visible = false
+offset_left = -20.0
+offset_top = -76.0
+offset_right = 20.0
+offset_bottom = -36.0
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="." unique_id=1991862398]
