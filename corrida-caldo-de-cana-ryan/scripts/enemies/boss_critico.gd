@@ -1,0 +1,242 @@
+extends "res://scripts/enemies/enemy_base.gd"
+
+enum State { IDLE, TELEGRAPH, CHARGE, THROW_PLATES, SHOCKWAVE, RECOVER, DEFEATED }
+enum AttackType { CHARGE, THROW_PLATES, SHOCKWAVE }
+
+const SPRITE_PATH := "res://assets/sprites/boss_critico.png"
+const SFX_BOSS_CHARGE_PATH := "res://assets/audio/sfx_boss_charge.wav"
+const PROJECTILE_SCENE := preload("res://scenes/enemies/boss_projectile.tscn")
+
+const ATTACK_SEQUENCE: Array[AttackType] = [
+	AttackType.CHARGE,
+	AttackType.THROW_PLATES,
+	AttackType.SHOCKWAVE,
+]
+
+@export var max_hp: int = 15
+@export var activation_range: float = 1050.0
+@export var telegraph_duration: float = 0.5
+@export var recover_duration: float = 0.65
+@export var charge_speed: float = 360.0
+@export var charge_max_duration: float = 1.8
+@export var plate_count: int = 3
+@export var plate_speed: float = 420.0
+@export var plate_interval: float = 0.22
+@export var shockwave_speed: float = 320.0
+@export var score_value: int = 1500
+
+var state: State = State.IDLE
+var _activated: bool = false
+var _next_attack_index: int = 0
+var _pending_attack: AttackType = AttackType.CHARGE
+var _state_timer: float = 0.0
+var _charge_elapsed: float = 0.0
+var _plates_thrown: int = 0
+var _plate_burst_timer: float = 0.0
+var _shockwave_emitted: bool = false
+
+@onready var telegraph_label: Label = $TelegraphLabel
+@onready var plate_origin: Marker2D = $PlateOrigin
+@onready var shockwave_origin: Marker2D = $ShockwaveOrigin
+
+
+func _ready() -> void:
+	_init_enemy(SPRITE_PATH, max_hp)
+	if telegraph_label:
+		telegraph_label.visible = false
+
+
+func activate_boss() -> void:
+	if _activated or state == State.DEFEATED:
+		return
+	_activated = true
+	_notify_boss_hp()
+	_begin_next_telegraph()
+
+
+func _physics_process(delta: float) -> void:
+	_update_hit_flash(delta)
+	if state == State.DEFEATED:
+		return
+
+	_apply_gravity(delta)
+	var player := _get_player()
+
+	match state:
+		State.IDLE:
+			velocity.x = 0.0
+			_set_dash_dust(false)
+			if player and global_position.distance_to(player.global_position) <= activation_range:
+				activate_boss()
+
+		State.TELEGRAPH:
+			velocity.x = 0.0
+			_set_dash_dust(false)
+			_face_player(player)
+			_state_timer -= delta
+			if _state_timer <= 0.0:
+				_execute_pending_attack(player)
+
+		State.CHARGE:
+			velocity.x = facing_dir * charge_speed
+			_set_dash_dust(is_on_floor())
+			_charge_elapsed += delta
+			_state_timer -= delta
+			var hit_front_wall := _charge_elapsed > 0.1 and is_on_wall() and get_wall_normal().x * facing_dir < -0.5
+			if _state_timer <= 0.0 or hit_front_wall:
+				_begin_recover()
+
+		State.THROW_PLATES:
+			velocity.x = 0.0
+			_set_dash_dust(false)
+			_face_player(player)
+			_plate_burst_timer -= delta
+			if _plate_burst_timer <= 0.0 and _plates_thrown < plate_count:
+				_spawn_plate(_plates_thrown)
+				_plates_thrown += 1
+				_plate_burst_timer = plate_interval
+			if _plates_thrown >= plate_count and _plate_burst_timer <= 0.0:
+				_begin_recover()
+
+		State.SHOCKWAVE:
+			velocity.x = 0.0
+			_set_dash_dust(false)
+			if not _shockwave_emitted:
+				_spawn_shockwaves()
+				_shockwave_emitted = true
+			_state_timer -= delta
+			if _state_timer <= 0.0:
+				_begin_recover()
+
+		State.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
+			_set_dash_dust(false)
+			_state_timer -= delta
+			if _state_timer <= 0.0:
+				_begin_next_telegraph()
+
+	move_and_slide()
+	_update_procedural_anim(delta, velocity.x, charge_speed, state == State.TELEGRAPH)
+	_check_contact_damage()
+
+
+func take_damage(amount: int = 1) -> void:
+	if state == State.DEFEATED:
+		return
+
+	if not _activated:
+		activate_boss()
+
+	hp = maxi(0, hp - amount)
+	_play_sfx(SFX_HIT_PATH)
+	_trigger_hit_flash()
+	_notify_boss_hp()
+
+	if hp <= 0:
+		_defeat_boss()
+
+
+func _begin_next_telegraph() -> void:
+	if state == State.DEFEATED:
+		return
+	_pending_attack = ATTACK_SEQUENCE[_next_attack_index]
+	_next_attack_index = (_next_attack_index + 1) % ATTACK_SEQUENCE.size()
+	state = State.TELEGRAPH
+	_state_timer = telegraph_duration
+	_face_player(_get_player())
+
+	if telegraph_label:
+		telegraph_label.visible = true
+		match _pending_attack:
+			AttackType.CHARGE:
+				telegraph_label.text = "! INVESTIDA !"
+			AttackType.THROW_PLATES:
+				telegraph_label.text = "! PRATOS !"
+			AttackType.SHOCKWAVE:
+				telegraph_label.text = "! ONDA !"
+
+	if _pending_attack == AttackType.CHARGE:
+		_play_sfx(SFX_BOSS_CHARGE_PATH)
+
+
+func _execute_pending_attack(player: Node2D) -> void:
+	if telegraph_label:
+		telegraph_label.visible = false
+	_face_player(player)
+
+	match _pending_attack:
+		AttackType.CHARGE:
+			state = State.CHARGE
+			_state_timer = charge_max_duration
+			_charge_elapsed = 0.0
+			_squash_scale = Vector2(1.2, 0.84)
+		AttackType.THROW_PLATES:
+			state = State.THROW_PLATES
+			_plates_thrown = 0
+			_plate_burst_timer = 0.0
+		AttackType.SHOCKWAVE:
+			state = State.SHOCKWAVE
+			_shockwave_emitted = false
+			_squash_scale = Vector2(1.26, 0.76)
+			_state_timer = 0.55
+
+
+func _begin_recover() -> void:
+	state = State.RECOVER
+	_set_dash_dust(false)
+	_state_timer = recover_duration
+
+
+func _spawn_plate(index: int) -> void:
+	var parent_node := get_parent()
+	if not parent_node:
+		return
+	var proj := PROJECTILE_SCENE.instantiate()
+	var spawn_pos := plate_origin.global_position if plate_origin else global_position + Vector2(facing_dir * 48.0, -16.0)
+	proj.global_position = spawn_pos
+	var arc_y := -85.0 - float(index) * 50.0
+	var vel := Vector2(facing_dir * plate_speed, arc_y)
+	parent_node.add_child(proj)
+	if proj.has_method("setup"):
+		proj.setup("plate", vel, damage)
+
+
+func _spawn_shockwaves() -> void:
+	var parent_node := get_parent()
+	if not parent_node:
+		return
+	var base_pos := shockwave_origin.global_position if shockwave_origin else global_position + Vector2(0.0, 52.0)
+	for dir in [-1.0, 1.0]:
+		var proj := PROJECTILE_SCENE.instantiate()
+		proj.global_position = base_pos + Vector2(dir * 40.0, 0.0)
+		parent_node.add_child(proj)
+		if proj.has_method("setup"):
+			proj.setup("shockwave", Vector2(dir * shockwave_speed, 0.0), damage)
+
+
+func _defeat_boss() -> void:
+	state = State.DEFEATED
+	if telegraph_label:
+		telegraph_label.visible = false
+
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and gm.has_method("notify_boss_defeated"):
+		gm.notify_boss_defeated()
+
+	_play_satisfied_fade(score_value, 32.0)
+
+
+func _notify_boss_hp() -> void:
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and gm.has_method("notify_boss_hp"):
+		gm.notify_boss_hp(hp, max_hp)
+
+
+func _face_player(player: Node2D) -> void:
+	if not player:
+		return
+	var dx := player.global_position.x - global_position.x
+	if absf(dx) > 6.0:
+		_update_facing(dx)
+		if plate_origin:
+			plate_origin.position.x = absf(plate_origin.position.x) * facing_dir
