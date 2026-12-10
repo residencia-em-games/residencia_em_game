@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/carro_bloco.gd" id="1_carro"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_carro"]
+size = Vector2(176, 68)
+
+[node name="CarroBloco" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_carro")
+
+[node name="FallbackRect" type="ColorRect" parent="."]
+offset_left = -88.0
+offset_top = -20.0
+offset_right = 88.0
+offset_bottom = 48.0
+color = Color(0.22, 0.45, 0.78, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_carro")
