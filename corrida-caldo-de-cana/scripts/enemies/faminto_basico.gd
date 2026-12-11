@@ -3,8 +3,13 @@ extends "res://scripts/enemies/enemy_base.gd"
 enum State { PATROL, CHASE, SATISFIED }
 
 const GARRAFA_SCENE := preload("res://scenes/enemies/boss_projectile.tscn")
+const SPRITE_SHEET_MAP := {
+	"res://assets/sprites/faminto_basico.png": "res://assets/sprites/sheets/inimigo_comum_sheet.png",
+	"res://assets/sprites/faminto_crianca.png": "res://assets/sprites/sheets/crianca_faminta_sheet.png",
+	"res://assets/sprites/faminto_tiozao.png": "res://assets/sprites/sheets/tiozao_sheet.png",
+}
 
-@export var sprite_path: String = "res://assets/sprites/faminto_basico.png"
+@export var sprite_path: String = "res://assets/sprites/sheets/inimigo_comum_sheet.png"
 @export var move_speed: float = 135.0
 @export var patrol_speed: float = 72.0
 @export var patrol_range: float = 110.0
@@ -21,7 +26,8 @@ var _patrol_dir: float = -1.0
 var _timer_garrafa: float = 0.0
 
 func _ready() -> void:
-	_init_enemy(sprite_path, max_hp)
+	var resolved_path: String = SPRITE_SHEET_MAP.get(sprite_path, sprite_path)
+	_init_enemy(resolved_path, max_hp, 4, 4.0, false)
 	_patrol_origin_x = global_position.x
 	_update_facing(_patrol_dir)
 	_timer_garrafa = intervalo_garrafa
@@ -54,8 +60,13 @@ func _physics_process(delta: float) -> void:
 					_patrol_dir = -1.0
 				elif is_on_wall() and absf(get_wall_normal().x) > 0.5:
 					_patrol_dir = signf(get_wall_normal().x)
+				elif is_on_floor() and not _has_floor_ahead(_patrol_dir, 30.0):
+					_patrol_dir = -_patrol_dir
 				_update_facing(_patrol_dir)
-				velocity.x = move_toward(velocity.x, _patrol_dir * patrol_speed, 480.0 * delta)
+				if is_on_floor() and not _has_floor_ahead(_patrol_dir, 30.0):
+					velocity.x = 0.0
+				else:
+					velocity.x = move_toward(velocity.x, _patrol_dir * patrol_speed, 480.0 * delta)
 
 		State.CHASE:
 			var target_vx := 0.0
@@ -63,8 +74,12 @@ func _physics_process(delta: float) -> void:
 				var dx := player.global_position.x - global_position.x
 				if absf(dx) > 6.0:
 					_update_facing(dx)
-					target_vx = facing_dir * move_speed
-			velocity.x = move_toward(velocity.x, target_vx, 720.0 * delta)
+					if not is_on_floor() or _has_floor_ahead(facing_dir, 30.0):
+						target_vx = facing_dir * move_speed
+			if is_on_floor() and not is_zero_approx(velocity.x) and not _has_floor_ahead(signf(velocity.x), 30.0):
+				velocity.x = 0.0
+			else:
+				velocity.x = move_toward(velocity.x, target_vx, 720.0 * delta)
 
 	move_and_slide()
 	_update_procedural_anim(delta, velocity.x, move_speed, false)

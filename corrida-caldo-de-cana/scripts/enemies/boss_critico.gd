@@ -3,7 +3,7 @@ extends "res://scripts/enemies/enemy_base.gd"
 enum State { IDLE, TELEGRAPH, CHARGE, THROW_PLATES, SHOCKWAVE, RECOVER, DEFEATED }
 enum AttackType { CHARGE, THROW_PLATES, SHOCKWAVE }
 
-const SPRITE_PATH := "res://assets/sprites/boss_critico.png"
+const SPRITE_PATH := "res://assets/sprites/sheets/critico_sheet.png"
 const SFX_BOSS_CHARGE_PATH := "res://assets/audio/sfx_boss_charge.wav"
 const PROJECTILE_SCENE := preload("res://scenes/enemies/boss_projectile.tscn")
 
@@ -41,7 +41,7 @@ var _shockwave_emitted: bool = false
 
 
 func _ready() -> void:
-	_init_enemy(SPRITE_PATH, max_hp)
+	_init_enemy(SPRITE_PATH, max_hp, 4, 4.0, true)
 	if telegraph_label:
 		telegraph_label.visible = false
 
@@ -84,7 +84,10 @@ func _physics_process(delta: float) -> void:
 			_charge_elapsed += delta
 			_state_timer -= delta
 			var hit_front_wall := _charge_elapsed > 0.1 and is_on_wall() and get_wall_normal().x * facing_dir < -0.5
-			if _state_timer <= 0.0 or hit_front_wall:
+			var hit_ledge := is_on_floor() and not _has_floor_ahead(facing_dir, 48.0)
+			if hit_ledge:
+				velocity.x = 0.0
+			if _state_timer <= 0.0 or hit_front_wall or hit_ledge:
 				_begin_recover()
 
 		State.THROW_PLATES:

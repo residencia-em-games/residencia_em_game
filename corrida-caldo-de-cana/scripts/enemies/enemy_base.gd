@@ -5,6 +5,7 @@ extends CharacterBody2D
 
 const SFX_HIT_PATH := "res://assets/audio/sfx_hit.wav"
 const HEART_SCRIPT := preload("res://scripts/enemies/satisfied_heart.gd")
+const SheetAnim := preload("res://scripts/utils/sheet_anim.gd")
 
 @export var gravity: float = 1150.0
 @export var damage: int = 1
@@ -18,6 +19,10 @@ var _base_pivot_pos: Vector2 = Vector2.ZERO
 var _squash_scale: Vector2 = Vector2.ONE
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
+var _sheet_hframes: int = 1
+var _sheet_fps: float = 4.0
+var _sheet_timer: float = 0.0
+var _sheet_loop_always: bool = false
 
 @onready var visual_pivot: Node2D = get_node_or_null("VisualPivot")
 @onready var sprite: Sprite2D = get_node_or_null("VisualPivot/Sprite2D")
@@ -28,10 +33,14 @@ var _idle_phase: float = 0.0
 @onready var sfx_player: AudioStreamPlayer = get_node_or_null("SfxPlayer")
 
 
-func _init_enemy(sprite_path: String, initial_hp: int) -> void:
+func _init_enemy(sprite_path: String, initial_hp: int, hframes: int = 1, fps: float = 4.0, loop_always: bool = false) -> void:
 	add_to_group("inimigos")
 	hp = initial_hp
 	_idle_phase = randf() * TAU
+	_sheet_hframes = maxi(1, hframes)
+	_sheet_fps = fps
+	_sheet_timer = 0.0
+	_sheet_loop_always = loop_always
 	if visual_pivot:
 		_base_pivot_pos = visual_pivot.position
 	_load_visuals(sprite_path)
@@ -44,6 +53,24 @@ func _apply_gravity(delta: float) -> void:
 		velocity.y += gravity * delta
 	else:
 		velocity.y = 0.0
+
+
+func _has_floor_ahead(dir: float, look_ahead_x: float = 30.0, max_drop: float = 48.0) -> bool:
+	if is_zero_approx(dir):
+		return true
+	var world := get_world_2d()
+	if world == null or world.direct_space_state == null:
+		return true
+	var foot_y: float = visual_pivot.global_position.y if visual_pivot != null else global_position.y + 32.0
+	var probe_x: float = global_position.x + signf(dir) * look_ahead_x
+	var query := PhysicsRayQueryParameters2D.create(
+		Vector2(probe_x, foot_y - 8.0),
+		Vector2(probe_x, foot_y + max_drop),
+		1,
+		[get_rid()]
+	)
+	query.hit_from_inside = false
+	return not world.direct_space_state.intersect_ray(query).is_empty()
 
 
 func _update_hit_flash(delta: float) -> void:
@@ -68,6 +95,9 @@ func _trigger_hit_flash() -> void:
 func _update_procedural_anim(delta: float, move_x: float, speed_ref: float, is_agitated: bool = false) -> void:
 	if is_defeated:
 		return
+
+	var should_animate := _sheet_loop_always or absf(move_x) > 8.0
+	_sheet_timer = SheetAnim.step_animation(sprite, _sheet_timer, delta, _sheet_fps, should_animate, 0)
 
 	_squash_scale = _squash_scale.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
 
@@ -124,8 +154,7 @@ func _load_visuals(sprite_path: String) -> void:
 	if ResourceLoader.exists(sprite_path):
 		var tex := load(sprite_path) as Texture2D
 		if tex and sprite:
-			sprite.texture = tex
-			sprite.visible = true
+			SheetAnim.configure_sprite(sprite, tex, _sheet_hframes, 1)
 			if fallback_rect:
 				fallback_rect.visible = false
 			return

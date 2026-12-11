@@ -2,7 +2,7 @@ extends "res://scripts/enemies/enemy_base.gd"
 
 enum State { WAIT, TELEGRAPH, DASH, COOLDOWN, SATISFIED }
 
-@export var sprite_path: String = "res://assets/sprites/faminto_rapido.png"
+@export var sprite_path: String = "res://assets/sprites/sheets/motoboy_sheet.png"
 
 @export var dash_speed: float = 270.0
 @export var max_hp: int = 1
@@ -20,7 +20,8 @@ var _dash_elapsed: float = 0.0
 
 
 func _ready() -> void:
-	_init_enemy(sprite_path, max_hp)
+	var resolved_path: String = "res://assets/sprites/sheets/motoboy_sheet.png" if sprite_path == "res://assets/sprites/faminto_rapido.png" else sprite_path
+	_init_enemy(resolved_path, max_hp, 4, 4.0, true)
 	if telegraph_label:
 		telegraph_label.visible = false
 
@@ -61,11 +62,17 @@ func _physics_process(delta: float) -> void:
 			_dash_elapsed += delta
 			_state_timer -= delta
 			var hit_wall := _dash_elapsed > 0.1 and is_on_wall() and get_wall_normal().x * facing_dir < -0.5
-			if _state_timer <= 0.0 or hit_wall:
+			var hit_ledge := is_on_floor() and not _has_floor_ahead(facing_dir, 34.0)
+			if hit_ledge:
+				velocity.x = 0.0
+			if _state_timer <= 0.0 or hit_wall or hit_ledge:
 				_start_cooldown()
 
 		State.COOLDOWN:
-			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
+			if is_on_floor() and not is_zero_approx(velocity.x) and not _has_floor_ahead(signf(velocity.x), 34.0):
+				velocity.x = 0.0
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 			_set_dash_dust(false)
 			_state_timer -= delta
 			if _state_timer <= 0.0:
