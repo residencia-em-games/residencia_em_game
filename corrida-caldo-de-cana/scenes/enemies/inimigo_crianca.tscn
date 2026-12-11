@@ -16,6 +16,7 @@ move_speed = 170.0
 patrol_speed = 90.0
 patrol_range = 90.0
 max_hp = 1
+sprite_path = "res://assets/sprites/faminto_crianca.png"
 
 [node name="ContactShadow" type="Node2D" parent="." unique_id=1845080380]
 z_index = -1

@@ -60,9 +60,9 @@ VOICE_SPECS: list[VoiceSpec] = [
         filename="vo_executivo_rodizio_01.ogg",
         aliases=("executivo_rodizio_01", "vo_executivo_rodizio_01", "executivo"),
         character="executivo",
-        line="Ô menor, é rodízio, eu quero comer mais!",
+        line="O cliente cancelou, pô! Agora é meu!",
         seed=1901,
-        uploaded_hint="uploaded_media_0_1796928685489.m4a",
+        uploaded_hint="uploaded_media_5_1796937270517.m4a",
     ),
     VoiceSpec(
         key="executivo_02",
@@ -87,18 +87,18 @@ VOICE_SPECS: list[VoiceSpec] = [
         filename="vo_executivo_rodizio_04.ogg",
         aliases=("executivo_rodizio_04", "vo_executivo_rodizio_04", "executivo"),
         character="executivo",
-        line="É rodízio, é rodízio, eu quero comer mais!",
+        line="Sai da frente que a entrega é prioritária!",
         seed=1910,
-        uploaded_hint="uploaded_media_4_1796928685489.m4a",
+        uploaded_hint="uploaded_media_2_1796937270517.m4a",
     ),
     VoiceSpec(
         key="executivo_05",
         filename="vo_executivo_rodizio_05.ogg",
         aliases=("executivo_rodizio_05", "vo_executivo_rodizio_05", "executivo"),
         character="executivo",
-        line="É rodízio, menor, eu quero comer mais!",
+        line="Tô na correria, irmão! Passa o pastel!",
         seed=1911,
-        uploaded_hint="uploaded_media_5_1796928685489.m4a",
+        uploaded_hint="uploaded_media_3_1796937270517.m4a",
     ),
     VoiceSpec(
         key="boss_intro",
@@ -162,6 +162,105 @@ VOICE_SPECS: list[VoiceSpec] = [
         line="Hmm... crocante... magnifique!",
         seed=1908,
         uploaded_hint="uploaded_media_6_1796930161247.m4a",
+    ),
+    VoiceSpec(
+        key="tiozao_01",
+        filename="vo_tiozao_01.ogg",
+        aliases=("tiozao_attack", "vo_tiozao_01", "tiozao"),
+        character="tiozao",
+        line="Toma uma gelada!",
+        seed=1921,
+        uploaded_hint="uploaded_media_0_1796939219299.m4a",
+    ),
+    VoiceSpec(
+        key="tiozao_02",
+        filename="vo_tiozao_02.ogg",
+        aliases=("tiozao_attack", "vo_tiozao_02", "tiozao"),
+        character="tiozao",
+        line="Happy hour, tô chegando!",
+        seed=1922,
+        uploaded_hint="uploaded_media_1_1796939219299.m4a",
+    ),
+    VoiceSpec(
+        key="tiozao_03",
+        filename="vo_tiozao_03.ogg",
+        aliases=("tiozao_attack", "vo_tiozao_03", "tiozao"),
+        character="tiozao",
+        line="Haha! Hoje o Brasil ganha!",
+        seed=1923,
+        uploaded_hint="uploaded_media_2_1796939219299.m4a",
+    ),
+    VoiceSpec(
+        key="tiozao_04",
+        filename="vo_tiozao_04.ogg",
+        aliases=("tiozao_attack", "vo_tiozao_04", "tiozao"),
+        character="tiozao",
+        line="Me dá a bebida aí!",
+        seed=1924,
+        uploaded_hint="uploaded_media_3_1796939219299.m4a",
+    ),
+    VoiceSpec(
+        key="tiozao_05",
+        filename="vo_tiozao_05.ogg",
+        aliases=("tiozao_attack", "vo_tiozao_05", "tiozao"),
+        character="tiozao",
+        line="Eu vou beber, cair e levantar!",
+        seed=1925,
+        uploaded_hint="uploaded_media_4_1796939219299.m4a",
+    ),
+    VoiceSpec(
+        key="tiozao_06",
+        filename="vo_tiozao_06.ogg",
+        aliases=("tiozao_attack", "vo_tiozao_06", "tiozao"),
+        character="tiozao",
+        line="Se é você que vai pagar, eu tô dentro!",
+        seed=1926,
+        uploaded_hint="uploaded_media_5_1796939219299.m4a",
+    ),
+    VoiceSpec(
+        key="crianca_01",
+        filename="vo_crianca_01.ogg",
+        aliases=("crianca_attack", "vo_crianca_01", "crianca"),
+        character="crianca",
+        line="Mó fome, tio! Me dá o pastel!",
+        seed=1931,
+        uploaded_hint="uploaded_media_1_1796940400303.m4a",
+    ),
+    VoiceSpec(
+        key="crianca_02",
+        filename="vo_crianca_02.ogg",
+        aliases=("crianca_attack", "vo_crianca_02", "crianca"),
+        character="crianca",
+        line="Ô tio, era só um pastelzinho agora!",
+        seed=1932,
+        uploaded_hint="uploaded_media_4_1796940400303.m4a",
+    ),
+    VoiceSpec(
+        key="crianca_03",
+        filename="vo_crianca_03.ogg",
+        aliases=("crianca_attack", "vo_crianca_03", "crianca"),
+        character="crianca",
+        line="Ô tio, me dá o pastel!",
+        seed=1933,
+        uploaded_hint="uploaded_media_6_1796940400303.m4a",
+    ),
+    VoiceSpec(
+        key="crianca_04",
+        filename="vo_crianca_04.ogg",
+        aliases=("crianca_attack", "vo_crianca_04", "crianca"),
+        character="crianca",
+        line="Tio, tio, tio, tio, pastel, pastel, pastel!",
+        seed=1934,
+        uploaded_hint="uploaded_media_9_1796940400303.m4a",
+    ),
+    VoiceSpec(
+        key="crianca_05",
+        filename="vo_crianca_05.ogg",
+        aliases=("crianca_attack", "vo_crianca_05", "crianca"),
+        character="crianca",
+        line="Tio, tio, tio! Pastel!",
+        seed=1935,
+        uploaded_hint="uploaded_media_10_1796940400303.m4a",
     ),
 ]
 
@@ -421,6 +520,12 @@ def process_character_voice(
     elif spec.character == "boss_defeated":
         # Gentle -4% deeper velvety Anton Ego warmth
         mono = apply_caricato_speed(mono, speed=0.96)
+    elif spec.character == "tiozao":
+        # Deeper gravelly Brazilian barbecue uncle gravitas (-6%)
+        mono = apply_caricato_speed(mono, speed=0.94)
+    elif spec.character == "crianca":
+        # Bright playful kid pitch/speed lift (+22%)
+        mono = apply_caricato_speed(mono, speed=1.22)
 
     pk0 = float(np.max(np.abs(mono)))
     if pk0 > 1e-12:
@@ -450,6 +555,56 @@ def process_character_voice(
         target_peak_db = -2.15
         fade_out_ms = 14.0
         hpf_final = 110.0
+
+    elif spec.character == "tiozao":
+        mono = butter_filter(mono, 82.0, "highpass", order=2)
+        mono = biquad_peaking(mono, freq_hz=155.0, gain_db=3.2, q=0.9)
+        mono = biquad_peaking(mono, freq_hz=2400.0, gain_db=2.2, q=1.0)
+        mono = apply_deesser(mono, center_hz=6500.0, thresh_db=-24.0, max_cut_db=4.5)
+        mono = apply_compressor(mono, thresh_db=-18.0, ratio=3.2, attack_ms=7.0, release_ms=78.0, makeup_db=3.5)
+        mono = apply_16bit_warm_sheen(mono, wet_mix=0.18, sat_drive=1.32)
+        st = apply_diegetic_room(
+            mono,
+            rng=rng,
+            wet_mix=0.14,
+            rt_decay_s=0.038,
+            bp_hz=(380.0, 3600.0),
+            ir_dur_s=0.15,
+            early_taps=[
+                (0.0082, 0.42, 0.24),
+                (0.0158, 0.20, 0.36),
+                (0.0250, 0.25, 0.18),
+                (0.0340, 0.14, 0.22),
+            ],
+        )
+        target_peak_db = -1.70
+        fade_out_ms = 14.0
+        hpf_final = 80.0
+
+    elif spec.character == "crianca":
+        mono = butter_filter(mono, 140.0, "highpass", order=2)
+        mono = biquad_peaking(mono, freq_hz=420.0, gain_db=-2.2, q=1.1)
+        mono = biquad_peaking(mono, freq_hz=3200.0, gain_db=2.8, q=1.0)
+        mono = apply_deesser(mono, center_hz=6800.0, thresh_db=-23.0, max_cut_db=4.5)
+        mono = apply_compressor(mono, thresh_db=-18.5, ratio=3.0, attack_ms=5.0, release_ms=65.0, makeup_db=3.5)
+        mono = apply_16bit_warm_sheen(mono, wet_mix=0.18, sat_drive=1.20)
+        st = apply_diegetic_room(
+            mono,
+            rng=rng,
+            wet_mix=0.14,
+            rt_decay_s=0.036,
+            bp_hz=(450.0, 4200.0),
+            ir_dur_s=0.14,
+            early_taps=[
+                (0.0080, 0.42, 0.24),
+                (0.0155, 0.20, 0.36),
+                (0.0245, 0.25, 0.18),
+                (0.0330, 0.14, 0.22),
+            ],
+        )
+        target_peak_db = -2.00
+        fade_out_ms = 14.0
+        hpf_final = 135.0
 
     elif spec.character == "boss_defeated":
         mono = butter_filter(mono, 88.0, "highpass", order=2)
