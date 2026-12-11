@@ -1,6 +1,9 @@
 extends Area2D
 
-const SPRITE_PATH: String = "res://assets/sprites/pastel.png"
+const SHEET_NORMAL_PATH: String = "res://assets/sprites/sheets/pastel_comum_sheet.png"
+const SHEET_STRONG_PATH: String = "res://assets/sprites/sheets/pastel_carne_acucar_sheet.png"
+const ANIM_FPS: float = 6.0
+const ANIM_FRAMES: int = 4
 
 @export var speed: float = 550.0
 @export var max_distance: float = 600.0
@@ -8,8 +11,10 @@ const SPRITE_PATH: String = "res://assets/sprites/pastel.png"
 @export var spin_speed: float = 12.0
 
 var direction: Vector2 = Vector2.RIGHT
+var _is_strong: bool = false
 var _distance_traveled: float = 0.0
 var _has_hit: bool = false
+var _anim_timer: float = 0.0
 
 @onready var _visuals: Node2D = $Visuals
 @onready var _fallback_rect: ColorRect = $Visuals/FallbackRect
@@ -22,22 +27,34 @@ func _ready() -> void:
 	else:
 		direction = Vector2.RIGHT
 
-	if ResourceLoader.exists(SPRITE_PATH):
-		var tex: Texture2D = ResourceLoader.load(SPRITE_PATH) as Texture2D
-		if tex != null:
-			_sprite.texture = tex
-			_sprite.visible = true
-			_fallback_rect.visible = false
+	_apply_visual_sheet()
 
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
 
 
-func setup(dir: Vector2) -> void:
+func setup(dir: Vector2, is_strong: bool = false) -> void:
 	if dir.length_squared() > 0.0:
 		direction = dir.normalized()
 	else:
 		direction = Vector2.RIGHT
+	_is_strong = is_strong
+	if is_node_ready():
+		_apply_visual_sheet()
+
+
+func _apply_visual_sheet() -> void:
+	var path: String = SHEET_STRONG_PATH if _is_strong else SHEET_NORMAL_PATH
+	if ResourceLoader.exists(path):
+		var tex: Texture2D = ResourceLoader.load(path) as Texture2D
+		if tex != null:
+			_sprite.texture = tex
+			_sprite.hframes = ANIM_FRAMES
+			_sprite.vframes = 1
+			_sprite.frame = 0
+			_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_sprite.visible = true
+			_fallback_rect.visible = false
 
 
 func _physics_process(delta: float) -> void:
@@ -48,6 +65,13 @@ func _physics_process(delta: float) -> void:
 	global_position += step
 	_distance_traveled += step.length()
 	_visuals.rotation += spin_speed * delta
+
+	if _sprite.visible:
+		_anim_timer += delta
+		var frame_dur: float = 1.0 / ANIM_FPS
+		while _anim_timer >= frame_dur:
+			_anim_timer -= frame_dur
+			_sprite.frame = (_sprite.frame + 1) % ANIM_FRAMES
 
 	if _distance_traveled >= max_distance:
 		queue_free()

@@ -19,5 +19,15 @@ offset_right = 12.0
 offset_bottom = 12.0
 color = Color(0.522809, 0.3389784, 1, 1)
 
+[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+visible = false
+texture_filter = 1
+hframes = 4
+
+[node name="ExplosionSprite" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+hframes = 7
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=325701099]
 shape = SubResource("CircleShape2D_lwvut")

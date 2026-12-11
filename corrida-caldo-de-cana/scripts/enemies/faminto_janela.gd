@@ -2,7 +2,7 @@ extends "res://scripts/enemies/enemy_base.gd"
 
 enum State { WAIT, TELEGRAPH, COOLDOWN, SATISFIED }
 
-const SPRITE_PATH := "res://assets/sprites/faminto_basico.png"
+const SPRITE_PATH := "res://assets/sprites/sheets/inimigo_comum_sheet.png"
 const PROJECTILE_SCENE := preload("res://scenes/enemies/boss_projectile.tscn")
 
 @export var max_hp: int = 2
@@ -20,7 +20,7 @@ var _state_timer: float = 0.0
 
 
 func _ready() -> void:
-	_init_enemy(SPRITE_PATH, max_hp)
+	_init_enemy(SPRITE_PATH, max_hp, 4, 4.0, false)
 	if telegraph_label:
 		telegraph_label.visible = false
 

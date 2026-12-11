@@ -4,4 +4,5 @@
 
 [node name="FachadaPredio" type="Node2D"]
 z_index = -5
+texture_filter = 1
 script = ExtResource("1_fachada")

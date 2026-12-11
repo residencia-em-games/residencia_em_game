@@ -30,7 +30,7 @@ color = Color(0.55, 0.1, 0.22, 1)
 
 [node name="Sprite2D" type="Sprite2D" parent="VisualPivot" unique_id=496221410]
 visible = false
-offset = Vector2(0, -64)
+offset = Vector2(0, -72)
 
 [node name="DashDust" type="CPUParticles2D" parent="." unique_id=1117607564]
 position = Vector2(0, 64)

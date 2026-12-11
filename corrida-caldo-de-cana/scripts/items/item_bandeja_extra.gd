@@ -1,11 +1,15 @@
 extends Area2D
 
 @export var duration: float = 8.0
-@export var sprite_path: String = "res://assets/sprites/bandeja_extra.png"
+@export var sprite_path: String = "res://assets/sprites/sheets/bandeja_pasteis_sheet.png"
 @export var sfx_path: String = "res://assets/audio/sfx_powerup.wav"
+
+const ANIM_FPS: float = 4.0
+const ANIM_FRAMES: int = 4
 
 var _collected: bool = false
 var _time: float = 0.0
+var _anim_timer: float = 0.0
 var _base_y: float = 0.0
 
 @onready var _fallback_rect: ColorRect = $FallbackRect
@@ -20,6 +24,10 @@ func _ready() -> void:
 		var tex: Texture2D = load(sprite_path) as Texture2D
 		if tex != null:
 			_sprite.texture = tex
+			_sprite.hframes = ANIM_FRAMES
+			_sprite.vframes = 1
+			_sprite.frame = 0
+			_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			_sprite.visible = true
 			_fallback_rect.visible = false
 
@@ -29,6 +37,12 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	position.y = _base_y + sin(_time * 4.0) * 4.0
+	if _sprite.visible:
+		_anim_timer += delta
+		var frame_dur: float = 1.0 / ANIM_FPS
+		while _anim_timer >= frame_dur:
+			_anim_timer -= frame_dur
+			_sprite.frame = (_sprite.frame + 1) % ANIM_FRAMES
 
 
 func _on_body_entered(_body: Node2D) -> void:
