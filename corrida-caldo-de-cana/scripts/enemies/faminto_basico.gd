@@ -45,6 +45,8 @@ func _physics_process(delta: float) -> void:
 		State.PATROL:
 			if player and global_position.distance_to(player.global_position) <= detection_range:
 				state = State.CHASE
+				if sprite_path.contains("crianca"):
+					_play_audio_voice(&"crianca_attack")
 			else:
 				if global_position.x <= _patrol_origin_x - patrol_range:
 					_patrol_dir = 1.0
@@ -79,6 +81,7 @@ func _jogar_garrafa(dir: float) -> void:
 	if proj.has_method("setup"):
 		proj.setup("plate", vel, damage)
 	_play_audio_sfx(&"tiozao_throw")
+	_play_audio_voice(&"tiozao_attack")
 
 func take_damage(amount: int = 1) -> void:
 	if state == State.SATISFIED:

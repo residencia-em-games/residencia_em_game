@@ -19,6 +19,7 @@ max_hp = 3
 score_value = 300
 joga_garrafa = true
 intervalo_garrafa = 1.2
+sprite_path = "res://assets/sprites/faminto_tiozao.png"
 
 [node name="ContactShadow" type="Node2D" parent="." unique_id=812234995]
 z_index = -1
@@ -36,7 +37,7 @@ color = Color(0.27472958, 0.46958125, 1, 1)
 
 [node name="Sprite2D" type="Sprite2D" parent="VisualPivot" unique_id=1591339962]
 visible = false
-offset = Vector2(0, -32)
+offset = Vector2(0, -48)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1006217318]
 position = Vector2(0, -13)

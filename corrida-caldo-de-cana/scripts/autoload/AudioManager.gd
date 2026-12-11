@@ -255,6 +255,36 @@ const _EVENT_REGISTRY: Dictionary = {
 		"volume_db": 0.0,
 		"bus": BUS_VOICE,
 	},
+	&"tiozao_attack": {
+		"candidates": ["vo_tiozao_01.ogg", "vo_tiozao_01.wav"],
+		"variations": [
+			"vo_tiozao_01.ogg",
+			"vo_tiozao_02.ogg",
+			"vo_tiozao_03.ogg",
+			"vo_tiozao_04.ogg",
+			"vo_tiozao_05.ogg",
+			"vo_tiozao_06.ogg",
+		],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": 0.0,
+		"bus": BUS_VOICE,
+	},
+	&"crianca_attack": {
+		"candidates": ["vo_crianca_01.ogg", "vo_crianca_01.wav"],
+		"variations": [
+			"vo_crianca_01.ogg",
+			"vo_crianca_02.ogg",
+			"vo_crianca_03.ogg",
+			"vo_crianca_04.ogg",
+			"vo_crianca_05.ogg",
+		],
+		"pitch_min": 1.0,
+		"pitch_max": 1.0,
+		"volume_db": -1.0,
+		"bus": BUS_VOICE,
+		"cooldown": 10.0,
+	},
 	&"boss_intro": {
 		"candidates": ["vo_boss_intro.ogg", "vo_boss_intro.wav"],
 		"pitch_min": 1.0,
@@ -521,18 +551,24 @@ func play_voice(event_id: StringName, bypass_cooldown: bool = false) -> void:
 	if _voice_player == null or not _EVENT_REGISTRY.has(event_id):
 		return
 	var now_sec: float = _get_time_sec()
+	var entry: Dictionary = _EVENT_REGISTRY[event_id]
 	if not bypass_cooldown:
 		if _voice_player.playing:
 			return
 		if (now_sec - _last_voice_time_sec) < VOICE_COOLDOWN_SEC:
 			return
+		var event_cooldown: float = float(entry.get("cooldown", 0.0))
+		if event_cooldown > 0.0:
+			var last_ev_sec: float = float(_event_last_played_sec.get(event_id, -100.0))
+			if (now_sec - last_ev_sec) < event_cooldown:
+				return
 
 	var stream: AudioStream = _resolve_voice_stream(event_id)
 	if stream == null:
 		return
 
-	var entry: Dictionary = _EVENT_REGISTRY[event_id]
 	_last_voice_time_sec = now_sec
+	_event_last_played_sec[event_id] = now_sec
 	_voice_player.stream = stream
 	_voice_player.volume_db = float(entry.get("volume_db", 0.0))
 	_voice_player.pitch_scale = 1.0
@@ -752,6 +788,7 @@ func _make_player(node_name: String, bus_name: StringName) -> AudioStreamPlayer:
 	player.name = node_name
 	player.bus = bus_name
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(player)
 	return player
 

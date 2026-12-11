@@ -825,41 +825,42 @@ def gen_checkpoint_orelhao(orelhao_src: Path | None = None) -> np.ndarray:
 
 
 def gen_executivo_alert() -> np.ndarray:
-    """08. sfx_executivo_alert.ogg (0.25s exact) — 16-bit tactical '!' alert sting."""
-    rng = np.random.default_rng(1108)
-    dur = 0.25
+    """08. sfx_executivo_alert.ogg (~0.26s) — Buzina de moto brasileira ('BI-BI!') estilo 16-bit."""
+    dur = 0.26
     t = time_axis(dur)
     out = np.zeros((len(t), 2), dtype=np.float64)
 
-    # Layer 1: Instant Metal-Gear / Spider-Sense exclamation interval stab (G#5 -> E6/E7)
-    # Ultra-fast 16 ms upward snap into tense ringing high brass/FM exclamation
-    f_main = np.where(t < 0.016, 830.61 + (1318.51 - 830.61) * (t / 0.016), 1318.51)
-    # Tight tactical vibrato in tail
-    f_vib = f_main * (1.0 + 0.012 * np.sin(2.0 * math.pi * 28.0 * t) * (t > 0.02))
-    ph1 = freq_sweep_phase(f_vib)
-    ph2 = freq_sweep_phase(f_vib * 2.0)
-    ph_tritone = freq_sweep_phase(f_vib * 1.498)  # Crisp fifth/tension upper edge
+    def _moto_honk(honk_dur: float, f_base: float) -> np.ndarray:
+        th = time_axis(honk_dur)
+        # Ligeira subida de ataque do diafragma + timbre clássico de buzina de moto (A4 + C#5)
+        pitch_env = 1.0 - 0.045 * np.exp(-th / 0.008) + 0.008 * np.sin(2.0 * math.pi * 42.0 * th)
+        f1 = f_base * pitch_env
+        f2 = (f_base * 1.2599) * pitch_env  # Terça maior clássica de buzina dupla
+        ph1 = freq_sweep_phase(f1)
+        ph2 = freq_sweep_phase(f2)
+        # Série harmônica metálica de palheta de buzina (sem exagero nos agudos extremos)
+        reed = (
+            0.55 * np.sin(ph1)
+            + 0.45 * np.sin(ph2)
+            + 0.36 * np.sin(2.0 * ph1)
+            + 0.28 * np.sin(2.0 * ph2)
+            + 0.22 * np.sin(3.0 * ph1)
+            + 0.16 * np.sin(3.0 * ph2)
+            + 0.12 * np.sin(4.0 * ph1)
+            + 0.08 * np.sin(5.0 * ph1)
+        )
+        reed = soft_saturate(reed * 1.35, drive=1.45)
+        reed = butter_filter(reed, (320.0, 4400.0), "bandpass", order=2)
+        env = np.minimum(1.0, th / 0.004) * np.minimum(1.0, np.maximum(0.0, (honk_dur - th) / 0.014))
+        return reed * env
 
-    env_stab = np.exp(-np.maximum(0.0, t - 0.018) / 0.105)
-    # FM brassy 16-bit bite
-    fm_idx = 2.2 * np.exp(-t / 0.045) + 0.55
-    brass = np.sin(ph1 + fm_idx * np.sin(ph2))
-    hi_edge = np.sin(ph2) * 0.48 + np.sin(ph_tritone) * 0.32
-    sting = soft_saturate((brass * 0.85 + hi_edge * 0.55) * env_stab, drive=1.6)
-    add_event(out, 0.0, stereo_widen(sting * 0.72, delay_ms=0.5, mix=0.22))
+    # Primeiro "BI!" curto (0.000s, 82 ms) + segundo "BI!" levemente mais alto/firme (0.108s, 130 ms)
+    h1 = _moto_honk(0.082, 440.0) * 0.86
+    h2 = _moto_honk(0.132, 452.0) * 1.00
+    add_event(out, 0.000, stereo_widen(h1, delay_ms=0.45, mix=0.18))
+    add_event(out, 0.108, stereo_widen(h2, delay_ms=0.45, mix=0.18))
 
-    # Layer 2: Crisp percussive transient accent at sample 0 (2.5 - 6.2 kHz presence)
-    t_sn = time_axis(0.022)
-    snap = butter_filter(rng.standard_normal(len(t_sn)), (2400.0, 6500.0), "bandpass", order=2)
-    snap *= np.exp(-t_sn / 0.004) * 0.65
-    add_event(out, 0.0, to_stereo(snap, 0.0))
-
-    # Layer 3: Compact low-mid punch so it hits on small laptop speakers
-    f_kick = 240.0 * np.exp(-t / 0.015) + 125.0
-    kick = np.sin(freq_sweep_phase(f_kick)) * np.exp(-t / 0.028) * 0.42
-    add_event(out, 0.0, to_stereo(kick, 0.0))
-
-    return finalize_oneshot(out, target_peak_db=-1.8, fade_in_ms=1.2, fade_out_ms=22.0, hpf_hz=75.0)
+    return finalize_oneshot(out, target_peak_db=-2.0, fade_in_ms=1.2, fade_out_ms=15.0, hpf_hz=140.0)
 
 
 def gen_boss_charge() -> np.ndarray:
