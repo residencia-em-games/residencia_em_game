@@ -8,7 +8,10 @@ enum State {
 	HURT,
 }
 
-const SPRITE_PATH: String = "res://assets/sprites/player_idle.png"
+const SPRITE_PATH: String = "res://assets/sprites/sheets/seu_ze_sheet.png"
+const SHEET_HFRAMES: int = 4
+const SHEET_FPS: float = 4.0
+const SheetAnim := preload("res://scripts/utils/sheet_anim.gd")
 const SFX_JUMP_PATH: String = "res://assets/audio/sfx_jump.wav"
 const SFX_THROW_PATH: String = "res://assets/audio/sfx_throw.wav"
 const SFX_DAMAGE_PATH: String = "res://assets/audio/sfx_damage.wav"
@@ -54,6 +57,7 @@ var _idle_phase: float = 0.0
 var _anim_scale: Vector2 = Vector2.ONE
 var _recoil_offset: Vector2 = Vector2.ZERO
 var _poca_step_timer: float = 0.0
+var _sheet_timer: float = 0.0
 
 @onready var _visuals: Node2D = $Visuals
 @onready var _fallback_rect: ColorRect = $Visuals/FallbackRect
@@ -75,6 +79,8 @@ func _ready() -> void:
 	_load_audio()
 	_was_on_floor = is_on_floor()
 	_update_contact_shadow()
+	if _aim_arrow != null:
+		_aim_arrow.visible = false
 
 	var gm: Node = _get_game_manager()
 	if gm != null:
@@ -116,6 +122,7 @@ func _physics_process(delta: float) -> void:
 		_throw_grenade()
 
 	_update_poca_step_audio(delta)
+	_update_sheet_animation(delta)
 	_update_procedural_animation(delta)
 	_update_contact_shadow()
 	_update_particles()
@@ -193,6 +200,9 @@ func _reset_motion_state() -> void:
 	_anim_scale = Vector2.ONE
 	_recoil_offset = Vector2.ZERO
 	_poca_step_timer = 0.0
+	_sheet_timer = 0.0
+	if _sprite != null:
+		_sprite.frame = 0
 	_visuals.position = Vector2(0.0, BASE_VISUALS_Y)
 	_visuals.scale = Vector2.ONE
 	_visuals.rotation = 0.0
@@ -204,8 +214,7 @@ func _load_visuals() -> void:
 	if ResourceLoader.exists(SPRITE_PATH):
 		var tex: Texture2D = ResourceLoader.load(SPRITE_PATH) as Texture2D
 		if tex != null:
-			_sprite.texture = tex
-			_sprite.visible = true
+			SheetAnim.configure_sprite(_sprite, tex, SHEET_HFRAMES, 1)
 			_fallback_rect.visible = false
 
 
@@ -364,6 +373,11 @@ func _update_state() -> void:
 		current_state = State.IDLE
 
 
+func _update_sheet_animation(delta: float) -> void:
+	var is_moving: bool = current_state != State.IDLE and current_state != State.HURT and absf(velocity.x) > 10.0
+	_sheet_timer = SheetAnim.step_animation(_sprite, _sheet_timer, delta, SHEET_FPS, is_moving, 0)
+
+
 func _update_procedural_animation(delta: float) -> void:
 	var target_scale: Vector2 = Vector2.ONE
 	var target_rotation: float = 0.0
@@ -455,14 +469,14 @@ func _shoot() -> void:
 	if triple_active:
 		var spread_rad: float = deg_to_rad(triple_shot_spread_deg)
 		for angle_offset in [-spread_rad, 0.0, spread_rad]:
-			_spawn_projectile(aim_dir.rotated(angle_offset))
+			_spawn_projectile(aim_dir.rotated(angle_offset), true)
 		_play_audio_sfx(&"throw_pastel_forte", _sfx_throw)
 	else:
-		_spawn_projectile(aim_dir)
+		_spawn_projectile(aim_dir, false)
 		_play_audio_sfx(&"throw_pastel", _sfx_throw)
 
 
-func _spawn_projectile(shot_dir: Vector2) -> void:
+func _spawn_projectile(shot_dir: Vector2, is_strong: bool = false) -> void:
 	var proj: Node2D = projectile_scene.instantiate() as Node2D
 	if proj == null:
 		return
@@ -476,7 +490,7 @@ func _spawn_projectile(shot_dir: Vector2) -> void:
 	container.add_child(proj)
 	proj.global_position = global_position + shot_dir * muzzle_offset
 	if proj.has_method("setup"):
-		proj.setup(shot_dir)
+		proj.setup(shot_dir, is_strong)
 	else:
 		proj.set("direction", shot_dir)
 
@@ -488,11 +502,7 @@ func _get_game_manager() -> Node:
 func _update_aim_arrow() -> void:
 	if _aim_arrow == null:
 		return
-	var gm: Node = _get_game_manager()
-	var has_grenade: bool = gm != null and gm.grenades > 0
-	_aim_arrow.visible = has_grenade
-	if has_grenade:
-		_aim_arrow.rotation = (get_global_mouse_position() - global_position).angle()
+	_aim_arrow.visible = false
 
 
 func _throw_grenade() -> void:
@@ -502,7 +512,9 @@ func _throw_grenade() -> void:
 	if not gm.use_grenade():
 		return
 
-	var dir: Vector2 = (get_global_mouse_position() - global_position).normalized()
+	var dir: Vector2 = get_aim_direction()
+	if is_zero_approx(dir.y):
+		dir = Vector2(dir.x, -0.45).normalized()
 	var grenade: Node2D = grenade_scene.instantiate() as Node2D
 	if grenade == null:
 		return

@@ -1,26 +1,33 @@
 extends Control
 
-const PASTELARIA_SPRITE_PATH := "res://assets/sprites/pastelaria.png"
+const SheetAnim := preload("res://scripts/utils/sheet_anim.gd")
 
-@onready var _score_label: Label = $CenterContainer/VBoxContainer/ScoreLabel
-@onready var _moenda_fallback: Control = $CenterContainer/VBoxContainer/MoendaPanel/MoendaStage/MoendaFallback
-@onready var _moenda_wheel: ColorRect = $CenterContainer/VBoxContainer/MoendaPanel/MoendaStage/MoendaFallback/MoendaWheel
-@onready var _pastelaria_tex: TextureRect = $CenterContainer/VBoxContainer/MoendaPanel/MoendaStage/PastelariaTexture
-@onready var _btn_jogar_novamente: Button = $CenterContainer/VBoxContainer/ButtonsBox/BtnJogarNovamente
-@onready var _btn_menu: Button = $CenterContainer/VBoxContainer/ButtonsBox/BtnMenu
+var _anim_timer_ze: float = 0.0
+var _anim_timer_caldo: float = 0.0
+
+@onready var _score_label: Label = $TopMargin/VictoryCard/CardBody/VBox/ScorePanel/ScoreRow/ScoreLabel
+@onready var _btn_jogar_novamente: Button = $TopMargin/VictoryCard/CardBody/VBox/ButtonsBox/BtnJogarNovamente
+@onready var _btn_menu: Button = $TopMargin/VictoryCard/CardBody/VBox/ButtonsBox/BtnMenu
+@onready var _calcada: Sprite2D = $BackdropProps/CalcadaStrip
+@onready var _asfalto: Sprite2D = $BackdropProps/AsfaltoStrip
+@onready var _seu_ze: Sprite2D = $BackdropProps/SeuZe
+@onready var _caldo_cana: Sprite2D = $BackdropProps/CaldoCana
 
 
 func _ready() -> void:
 	get_tree().paused = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _calcada != null:
+		_calcada.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	if _asfalto != null:
+		_asfalto.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	if _seu_ze != null:
+		_seu_ze.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _caldo_cana != null:
+		_caldo_cana.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
 	var final_score: int = GameManager.score if "score" in GameManager else 0
 	_score_label.text = "Pontuação Final: %d" % final_score
-
-	if ResourceLoader.exists(PASTELARIA_SPRITE_PATH):
-		var tex: Texture2D = load(PASTELARIA_SPRITE_PATH) as Texture2D
-		if tex != null:
-			_pastelaria_tex.texture = tex
-			_pastelaria_tex.visible = true
-			_moenda_fallback.visible = false
 
 	_btn_jogar_novamente.pressed.connect(_on_jogar_novamente_pressed)
 	_btn_menu.pressed.connect(_on_menu_pressed)
@@ -28,8 +35,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _moenda_fallback.visible and _moenda_wheel != null:
-		_moenda_wheel.rotation += delta * 4.5
+	_anim_timer_ze = SheetAnim.step_animation(_seu_ze, _anim_timer_ze, delta, 4.0, true, 0)
+	_anim_timer_caldo = SheetAnim.step_animation(_caldo_cana, _anim_timer_caldo, delta, 4.0, true, 0)
 
 
 func _on_jogar_novamente_pressed() -> void:

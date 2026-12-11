@@ -1,0 +1,177 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/defeat_screen.gd" id="1_defeat"]
+[ext_resource type="Theme" path="res://resources/theme_16bit.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://resources/style_sign_banner.tres" id="3_banner"]
+[ext_resource type="StyleBox" path="res://resources/style_panel_dark.tres" id="4_dark"]
+[ext_resource type="StyleBox" path="res://resources/style_panel_wood.tres" id="5_wood"]
+[ext_resource type="PackedScene" path="res://scenes/environment/parallax_cidade.tscn" id="6_parallax"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tile_calcada.png" id="7_calcada"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tile_asfalto.png" id="8_asfalto"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pastelaria.png" id="9_pastelaria"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/tiozao_sheet.png" id="10_tiozao"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/inimigo_comum_sheet.png" id="11_comum"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/crianca_faminta_sheet.png" id="12_crianca"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/motoboy_sheet.png" id="13_motoboy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/critico_sheet.png" id="14_critico"]
+
+[node name="DefeatScreen" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_defeat")
+
+[node name="ParallaxCidade" parent="." instance=ExtResource("6_parallax")]
+theme_name = "pastelaria"
+
+[node name="BackdropProps" type="Node2D" parent="."]
+z_index = -10
+texture_filter = 1
+
+[node name="CalcadaStrip" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(0, 636)
+texture = ExtResource("7_calcada")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1280, 64)
+
+[node name="AsfaltoStrip" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(0, 700)
+texture = ExtResource("8_asfalto")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1280, 20)
+
+[node name="Pastelaria" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+position = Vector2(980, 402)
+texture = ExtResource("9_pastelaria")
+centered = false
+
+[node name="Tiozao" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+position = Vector2(66, 554)
+texture = ExtResource("10_tiozao")
+centered = false
+hframes = 4
+
+[node name="InimigoComum" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+position = Vector2(192, 586)
+texture = ExtResource("11_comum")
+centered = false
+hframes = 4
+
+[node name="Crianca" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+position = Vector2(272, 586)
+texture = ExtResource("12_crianca")
+centered = false
+hframes = 4
+
+[node name="Motoboy" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+position = Vector2(396, 554)
+texture = ExtResource("13_motoboy")
+centered = false
+hframes = 4
+
+[node name="Critico" type="Sprite2D" parent="BackdropProps"]
+texture_filter = 1
+position = Vector2(854, 506)
+texture = ExtResource("14_critico")
+centered = false
+hframes = 4
+
+[node name="DuskScrim" type="ColorRect" parent="."]
+z_index = -5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.14, 0.04, 0.14, 0.36)
+
+[node name="TopMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 48
+
+[node name="DefeatCard" type="VBoxContainer" parent="TopMargin"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_constants/separation = -6
+
+[node name="Banner" type="PanelContainer" parent="TopMargin/DefeatCard"]
+custom_minimum_size = Vector2(592, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = ExtResource("3_banner")
+
+[node name="TitleLabel" type="Label" parent="TopMargin/DefeatCard/Banner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.635294, 0.298039, 1)
+theme_override_font_sizes/font_size = 48
+text = "12h00 — A FOME CHEGOU!"
+horizontal_alignment = 1
+
+[node name="CardBody" type="PanelContainer" parent="TopMargin/DefeatCard"]
+custom_minimum_size = Vector2(592, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("4_dark")
+
+[node name="VBox" type="VBoxContainer" parent="TopMargin/DefeatCard/CardBody"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="StoryLabel" type="Label" parent="TopMargin/DefeatCard/CardBody/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968627, 0.933333, 0.839216, 1)
+text = "O relógio bateu meio-dia e a freguesia faminta
+invadiu a rua antes de abrir a pastelaria!"
+horizontal_alignment = 1
+
+[node name="ScorePanel" type="PanelContainer" parent="TopMargin/DefeatCard/CardBody/VBox"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = ExtResource("5_wood")
+
+[node name="ScoreLabel" type="Label" parent="TopMargin/DefeatCard/CardBody/VBox/ScorePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.807843, 0.266667, 1)
+text = "Pontuação Final: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonsBox" type="HBoxContainer" parent="TopMargin/DefeatCard/CardBody/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BtnTentarNovamente" type="Button" parent="TopMargin/DefeatCard/CardBody/VBox/ButtonsBox"]
+custom_minimum_size = Vector2(244, 54)
+layout_mode = 2
+text = "Tentar Novamente"
+
+[node name="BtnMenu" type="Button" parent="TopMargin/DefeatCard/CardBody/VBox/ButtonsBox"]
+custom_minimum_size = Vector2(224, 54)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Menu Principal"

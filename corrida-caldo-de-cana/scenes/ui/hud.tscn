@@ -4,12 +4,37 @@
 [ext_resource type="Script" uid="uid://dqtvhqrsnth2r" path="res://scripts/guarana_slots.gd" id="2_8qguk"]
 [ext_resource type="Script" uid="uid://bofxk8acdtiy6" path="res://scripts/vinheta_baixa_vida.gd" id="2_hqnrr"]
 [ext_resource type="Script" uid="uid://sk2t8jkaiyy5" path="res://scripts/turbo_label.gd" id="3_bo48s"]
+[ext_resource type="Theme" path="res://resources/theme_16bit.tres" id="4_theme"]
+[ext_resource type="StyleBox" path="res://resources/style_panel_dark.tres" id="5_panel_dark"]
+[ext_resource type="StyleBox" path="res://resources/style_panel_wood.tres" id="6_panel_wood"]
+[ext_resource type="StyleBox" path="res://resources/style_sign_banner.tres" id="7_sign_banner"]
+[ext_resource type="StyleBox" path="res://resources/style_slot_frame.tres" id="8_slot_frame"]
+[ext_resource type="StyleBox" path="res://resources/style_bar_bg.tres" id="9_bar_bg"]
+[ext_resource type="StyleBox" path="res://resources/style_bar_gold.tres" id="10_bar_gold"]
+[ext_resource type="StyleBox" path="res://resources/style_bar_red.tres" id="11_bar_red"]
+[ext_resource type="StyleBox" path="res://resources/style_bar_green.tres" id="12_bar_green"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/caldo_cana_sheet.png" id="13_caldo_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/guarana_sheet.png" id="14_guarana_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/bandeja_pasteis_sheet.png" id="15_bandeja_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_caldo_cup"]
+atlas = ExtResource("13_caldo_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_guarana_icon"]
+atlas = ExtResource("14_guarana_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bandeja_icon"]
+atlas = ExtResource("15_bandeja_sheet")
+region = Rect2(0, 0, 32, 32)
 
 [node name="HUD" type="CanvasLayer" unique_id=149122050]
 process_mode = 3
 script = ExtResource("1_hud")
 
 [node name="Root" type="Control" parent="." unique_id=1321465025]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,151 +42,238 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("4_theme")
 
 [node name="TopBar" type="MarginContainer" parent="Root" unique_id=935328953]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 96.0
+offset_bottom = 152.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
 
 [node name="HBox" type="HBoxContainer" parent="Root/TopBar" unique_id=1416536510]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="LeftBox" type="VBoxContainer" parent="Root/TopBar/HBox" unique_id=2032365883]
+[node name="LeftPanel" type="PanelContainer" parent="Root/TopBar/HBox"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_panel_dark")
+
+[node name="LeftBox" type="VBoxContainer" parent="Root/TopBar/HBox/LeftPanel" unique_id=2032365883]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="HealthLabel" type="Label" parent="Root/TopBar/HBox/LeftBox" unique_id=954683530]
+[node name="HealthLabel" type="Label" parent="Root/TopBar/HBox/LeftPanel/LeftBox" unique_id=954683530]
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.611765, 0.94902, 0.447059, 1)
 text = "Caldo de Cana"
 
-[node name="CupsContainer" type="HBoxContainer" parent="Root/TopBar/HBox/LeftBox" unique_id=319140340]
+[node name="CupsContainer" type="HBoxContainer" parent="Root/TopBar/HBox/LeftPanel/LeftBox" unique_id=319140340]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Copo1" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/CupsContainer" unique_id=745845012]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_caldo_cup")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Copo2" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/CupsContainer" unique_id=1295222432]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_caldo_cup")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Copo3" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/CupsContainer" unique_id=330284040]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_caldo_cup")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Copo4" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/CupsContainer" unique_id=1243317715]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_caldo_cup")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Copo5" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/CupsContainer" unique_id=510465024]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_caldo_cup")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GuaranaRow" type="HBoxContainer" parent="Root/TopBar/HBox/LeftPanel/LeftBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Copo1" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/CupsContainer" unique_id=745845012]
-custom_minimum_size = Vector2(26, 36)
+[node name="GuaranaBox" type="HBoxContainer" parent="Root/TopBar/HBox/LeftPanel/LeftBox/GuaranaRow" unique_id=1889406054]
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.45, 0.91, 0.23, 1)
-
-[node name="Copo2" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/CupsContainer" unique_id=1295222432]
-custom_minimum_size = Vector2(26, 36)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.45, 0.91, 0.23, 1)
-
-[node name="Copo3" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/CupsContainer" unique_id=330284040]
-custom_minimum_size = Vector2(26, 36)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.45, 0.91, 0.23, 1)
-
-[node name="Copo4" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/CupsContainer" unique_id=1243317715]
-custom_minimum_size = Vector2(26, 36)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.45, 0.91, 0.23, 1)
-
-[node name="Copo5" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/CupsContainer" unique_id=510465024]
-custom_minimum_size = Vector2(26, 36)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.45, 0.91, 0.23, 1)
-
-[node name="GuaranaBox" type="HBoxContainer" parent="Root/TopBar/HBox/LeftBox" unique_id=1889406054]
-layout_mode = 2
+theme_override_constants/separation = 6
 script = ExtResource("2_8qguk")
 
-[node name="Slot1" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/GuaranaBox" unique_id=661119897]
-custom_minimum_size = Vector2(40, 40)
+[node name="Slot1" type="PanelContainer" parent="Root/TopBar/HBox/LeftPanel/LeftBox/GuaranaRow/GuaranaBox" unique_id=661119897]
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-color = Color(0.2, 0.2, 0.2, 1)
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("8_slot_frame")
 
-[node name="Fill" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/GuaranaBox/Slot1" unique_id=1458417618]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Slot2" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/GuaranaBox" unique_id=1659234255]
-custom_minimum_size = Vector2(40, 40)
+[node name="Fill" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/GuaranaRow/GuaranaBox/Slot1" unique_id=1458417618]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-color = Color(0.2, 0.2, 0.2, 1)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_guarana_icon")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Fill" type="ColorRect" parent="Root/TopBar/HBox/LeftBox/GuaranaBox/Slot2" unique_id=1370595485]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Slot2" type="PanelContainer" parent="Root/TopBar/HBox/LeftPanel/LeftBox/GuaranaRow/GuaranaBox" unique_id=1659234255]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("8_slot_frame")
 
-[node name="PowerupBox" type="HBoxContainer" parent="Root/TopBar/HBox/LeftBox" unique_id=339109023]
+[node name="Fill" type="TextureRect" parent="Root/TopBar/HBox/LeftPanel/LeftBox/GuaranaRow/GuaranaBox/Slot2" unique_id=1370595485]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_guarana_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GranadaHint" type="Label" parent="Root/TopBar/HBox/LeftPanel/LeftBox/GuaranaRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.784314, 0.235294, 1)
+text = "[K] Granada"
+vertical_alignment = 1
+
+[node name="PowerupBox" type="PanelContainer" parent="Root/TopBar/HBox" unique_id=339109023]
 visible = false
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_panel_dark")
+
+[node name="PowerupRow" type="HBoxContainer" parent="Root/TopBar/HBox/PowerupBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="PowerupLabel" type="Label" parent="Root/TopBar/HBox/LeftBox/PowerupBox" unique_id=1444556996]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 16
-text = "Bandeja Extra: 8.0s"
-
-[node name="PowerupBar" type="ProgressBar" parent="Root/TopBar/HBox/LeftBox/PowerupBox" unique_id=1314217459]
-custom_minimum_size = Vector2(140, 16)
+[node name="PowerupIcon" type="TextureRect" parent="Root/TopBar/HBox/PowerupBox/PowerupRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
+texture = SubResource("AtlasTexture_bandeja_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PowerupInfo" type="VBoxContainer" parent="Root/TopBar/HBox/PowerupBox/PowerupRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PowerupLabel" type="Label" parent="Root/TopBar/HBox/PowerupBox/PowerupRow/PowerupInfo" unique_id=1444556996]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.784314, 0.235294, 1)
+text = "Bandeja Extra: 8.0s"
+
+[node name="PowerupBar" type="ProgressBar" parent="Root/TopBar/HBox/PowerupBox/PowerupRow/PowerupInfo" unique_id=1314217459]
+custom_minimum_size = Vector2(160, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = ExtResource("9_bar_bg")
+theme_override_styles/fill = ExtResource("10_bar_gold")
 max_value = 8.0
 value = 8.0
 show_percentage = false
 
-[node name="LevelLabel" type="Label" parent="Root/TopBar/HBox" unique_id=1867582495]
+[node name="LevelBanner" type="PanelContainer" parent="Root/TopBar/HBox"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 6
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.98, 0.95, 0.85, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 22
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("7_sign_banner")
+
+[node name="LevelLabel" type="Label" parent="Root/TopBar/HBox/LevelBanner" unique_id=1867582495]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968627, 0.933333, 0.839216, 1)
 text = "11h35 — A Rua da Vizinhança"
 horizontal_alignment = 1
 
-[node name="ScoreLabel" type="Label" parent="Root/TopBar/HBox" unique_id=866216631]
-custom_minimum_size = Vector2(180, 0)
+[node name="ScorePanel" type="PanelContainer" parent="Root/TopBar/HBox"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 24
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_panel_dark")
+
+[node name="ScoreBox" type="VBoxContainer" parent="Root/TopBar/HBox/ScorePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ScoreLabel" type="Label" parent="Root/TopBar/HBox/ScorePanel/ScoreBox" unique_id=866216631]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.784314, 0.235294, 1)
 text = "Pontos: 0"
 horizontal_alignment = 2
 
-[node name="BossContainer" type="VBoxContainer" parent="Root" unique_id=1079426464]
+[node name="TurboBox" type="HBoxContainer" parent="Root/TopBar/HBox/ScorePanel/ScoreBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+theme_override_constants/separation = 8
+script = ExtResource("3_bo48s")
+
+[node name="TurboBar" type="ProgressBar" parent="Root/TopBar/HBox/ScorePanel/ScoreBox/TurboBox"]
+custom_minimum_size = Vector2(96, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = ExtResource("9_bar_bg")
+theme_override_styles/fill = ExtResource("12_bar_green")
+max_value = 25.0
+value = 25.0
+show_percentage = false
+
+[node name="TurboLabel" type="Label" parent="Root/TopBar/HBox/ScorePanel/ScoreBox/TurboBox" unique_id=1921546983]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.611765, 0.94902, 0.447059, 1)
+text = "TURBO: 25s"
+horizontal_alignment = 2
+
+[node name="BossContainer" type="PanelContainer" parent="Root" unique_id=1079426464]
 visible = false
 layout_mode = 1
 anchors_preset = 7
@@ -169,29 +281,32 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -76.0
-offset_right = 280.0
-offset_bottom = -20.0
+offset_left = -300.0
+offset_top = -92.0
+offset_right = 300.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_panel_dark")
+
+[node name="BossBox" type="VBoxContainer" parent="Root/BossContainer"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="BossLabel" type="Label" parent="Root/BossContainer" unique_id=487169289]
+[node name="BossLabel" type="Label" parent="Root/BossContainer/BossBox" unique_id=487169289]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.509804, 0.454902, 1)
 text = "CRÍTICO GASTRONÔMICO (15 / 15)"
 horizontal_alignment = 1
 
-[node name="BossBar" type="ProgressBar" parent="Root/BossContainer" unique_id=833113135]
-custom_minimum_size = Vector2(560, 24)
+[node name="BossBar" type="ProgressBar" parent="Root/BossContainer/BossBox" unique_id=833113135]
+custom_minimum_size = Vector2(560, 22)
 layout_mode = 2
 mouse_filter = 2
+theme_override_styles/background = ExtResource("9_bar_bg")
+theme_override_styles/fill = ExtResource("11_bar_red")
 max_value = 15.0
 value = 15.0
 show_percentage = false
@@ -204,7 +319,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.65)
+color = Color(0.05, 0.04, 0.08, 0.65)
 
 [node name="CenterContainer" type="CenterContainer" parent="Root/PauseOverlay" unique_id=86024565]
 layout_mode = 1
@@ -214,55 +329,62 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="Root/PauseOverlay/CenterContainer" unique_id=1259004640]
+[node name="PauseCard" type="VBoxContainer" parent="Root/PauseOverlay/CenterContainer"]
 layout_mode = 2
+theme_override_constants/separation = -8
 
-[node name="MarginContainer" type="MarginContainer" parent="Root/PauseOverlay/CenterContainer/PanelContainer" unique_id=198490041]
+[node name="PauseBanner" type="PanelContainer" parent="Root/PauseOverlay/CenterContainer/PauseCard"]
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 28
+size_flags_horizontal = 4
+theme_override_styles/panel = ExtResource("7_sign_banner")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Root/PauseOverlay/CenterContainer/PanelContainer/MarginContainer" unique_id=398757026]
+[node name="PauseTitle" type="Label" parent="Root/PauseOverlay/CenterContainer/PauseCard/PauseBanner" unique_id=1675768652]
 layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="PauseTitle" type="Label" parent="Root/PauseOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1675768652]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.956863, 0.784314, 0.235294, 1)
 text = "JOGO PAUSADO"
 horizontal_alignment = 1
 
-[node name="BtnContinuar" type="Button" parent="Root/PauseOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=271171485]
-custom_minimum_size = Vector2(220, 48)
+[node name="PanelContainer" type="PanelContainer" parent="Root/PauseOverlay/CenterContainer/PauseCard" unique_id=1259004640]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_styles/panel = ExtResource("6_panel_wood")
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/PauseOverlay/CenterContainer/PauseCard/PanelContainer" unique_id=198490041]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/PauseOverlay/CenterContainer/PauseCard/PanelContainer/MarginContainer" unique_id=398757026]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnContinuar" type="Button" parent="Root/PauseOverlay/CenterContainer/PauseCard/PanelContainer/MarginContainer/VBoxContainer" unique_id=271171485]
+custom_minimum_size = Vector2(280, 46)
+layout_mode = 2
 text = "Continuar"
 
-[node name="BtnMenu" type="Button" parent="Root/PauseOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=538944807]
-custom_minimum_size = Vector2(220, 48)
+[node name="BtnReiniciar" type="Button" parent="Root/PauseOverlay/CenterContainer/PauseCard/PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(280, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"SecondaryButton"
+text = "Reiniciar Fase"
+
+[node name="BtnOpcoes" type="Button" parent="Root/PauseOverlay/CenterContainer/PauseCard/PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(280, 46)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Opções"
+
+[node name="BtnMenu" type="Button" parent="Root/PauseOverlay/CenterContainer/PauseCard/PanelContainer/MarginContainer/VBoxContainer" unique_id=538944807]
+custom_minimum_size = Vector2(280, 46)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
 text = "Menu Principal"
 
 [node name="VinhetaVida" type="ColorRect" parent="." unique_id=772068738]
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("2_hqnrr")
-
-[node name="TurboLabel" type="Label" parent="." unique_id=1921546983]
-custom_minimum_size = Vector2(180, 0)
-offset_left = 1080.0
-offset_top = 44.0
-offset_right = 1260.0
-offset_bottom = 78.0
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 24
-text = "Turbo:     "
-horizontal_alignment = 2
-script = ExtResource("3_bo48s")

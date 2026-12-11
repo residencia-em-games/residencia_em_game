@@ -1,0 +1,329 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/options_panel.gd" id="1_options"]
+[ext_resource type="Theme" path="res://resources/theme_16bit.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://resources/style_sign_banner.tres" id="3_banner"]
+[ext_resource type="StyleBox" path="res://resources/style_panel_wood.tres" id="4_wood"]
+[ext_resource type="StyleBox" path="res://resources/style_panel_dark.tres" id="5_dark"]
+[ext_resource type="StyleBox" path="res://resources/style_bar_bg.tres" id="6_bar_bg"]
+[ext_resource type="StyleBox" path="res://resources/style_bar_gold.tres" id="7_bar_gold"]
+
+[node name="OptionsPanel" type="Control"]
+process_mode = 3
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_options")
+
+[node name="DimBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.08, 0.56)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OptionsCard" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = -8
+
+[node name="Banner" type="PanelContainer" parent="CenterContainer/OptionsCard"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = ExtResource("3_banner")
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/OptionsCard/Banner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.784314, 0.235294, 1)
+text = "OPÇÕES DE ÁUDIO E TELA"
+horizontal_alignment = 1
+
+[node name="WoodPanel" type="PanelContainer" parent="CenterContainer/OptionsCard"]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("4_wood")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/OptionsCard/WoodPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PresetsLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.784314, 0.235294, 1)
+text = "Perfis Rápidos de Som"
+horizontal_alignment = 1
+
+[node name="PresetRow" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Preset_full" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/PresetRow"]
+custom_minimum_size = Vector2(144, 40)
+layout_mode = 2
+text = "Completo"
+
+[node name="Preset_no_music" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/PresetRow"]
+custom_minimum_size = Vector2(148, 40)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Sem Música"
+
+[node name="Preset_sfx_only" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/PresetRow"]
+custom_minimum_size = Vector2(138, 40)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Só Itens"
+
+[node name="Preset_mute" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/PresetRow"]
+custom_minimum_size = Vector2(118, 40)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Mudo"
+
+[node name="ChannelsPanel" type="PanelContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("5_dark")
+
+[node name="ChannelsVBox" type="VBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Row_master" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_master"]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+text = "Geral"
+vertical_alignment = 1
+
+[node name="BtnMinus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_master"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "-"
+
+[node name="VolBar" type="ProgressBar" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_master"]
+custom_minimum_size = Vector2(148, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = ExtResource("6_bar_bg")
+theme_override_styles/fill = ExtResource("7_bar_gold")
+value = 100.0
+show_percentage = false
+
+[node name="PctLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_master"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnPlus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_master"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "+"
+
+[node name="BtnMute" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_master"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Som"
+
+[node name="Row_music" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_music"]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+text = "Música Principal"
+vertical_alignment = 1
+
+[node name="BtnMinus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_music"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "-"
+
+[node name="VolBar" type="ProgressBar" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_music"]
+custom_minimum_size = Vector2(148, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = ExtResource("6_bar_bg")
+theme_override_styles/fill = ExtResource("7_bar_gold")
+value = 100.0
+show_percentage = false
+
+[node name="PctLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_music"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnPlus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_music"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "+"
+
+[node name="BtnMute" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_music"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Som"
+
+[node name="Row_sfx" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_sfx"]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+text = "Efeitos e Itens"
+vertical_alignment = 1
+
+[node name="BtnMinus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_sfx"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "-"
+
+[node name="VolBar" type="ProgressBar" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_sfx"]
+custom_minimum_size = Vector2(148, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = ExtResource("6_bar_bg")
+theme_override_styles/fill = ExtResource("7_bar_gold")
+value = 100.0
+show_percentage = false
+
+[node name="PctLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_sfx"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnPlus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_sfx"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "+"
+
+[node name="BtnMute" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_sfx"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Som"
+
+[node name="Row_voice" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_voice"]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+text = "Vozes"
+vertical_alignment = 1
+
+[node name="BtnMinus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_voice"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "-"
+
+[node name="VolBar" type="ProgressBar" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_voice"]
+custom_minimum_size = Vector2(148, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = ExtResource("6_bar_bg")
+theme_override_styles/fill = ExtResource("7_bar_gold")
+value = 100.0
+show_percentage = false
+
+[node name="PctLabel" type="Label" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_voice"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnPlus" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_voice"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "+"
+
+[node name="BtnMute" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ChannelsPanel/ChannelsVBox/Row_voice"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Som"
+
+[node name="ComfortPanel" type="PanelContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("5_dark")
+
+[node name="ComfortRow" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ComfortPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="BtnFullscreen" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ComfortPanel/ComfortRow"]
+custom_minimum_size = Vector2(240, 42)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Tela: Janela"
+
+[node name="BtnLowHpFx" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/ComfortPanel/ComfortRow"]
+custom_minimum_size = Vector2(316, 42)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Alerta 1 Vida: Normal"
+
+[node name="FooterRow" type="HBoxContainer" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="BtnReset" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(236, 46)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Restaurar Padrão"
+
+[node name="BtnVoltar" type="Button" parent="CenterContainer/OptionsCard/WoodPanel/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(180, 46)
+layout_mode = 2
+text = "Voltar"
