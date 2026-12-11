@@ -28,6 +28,14 @@ const DEFAULT_SFX_BUS_DB := 0.0
 const DEFAULT_VOICE_BUS_DB := 1.0
 const DEFAULT_UI_BUS_DB := -2.0
 
+const _DEFAULT_BUS_DB: Dictionary = {
+	BUS_MASTER: 0.0,
+	BUS_MUSIC: DEFAULT_MUSIC_BUS_DB,
+	BUS_SFX: DEFAULT_SFX_BUS_DB,
+	BUS_VOICE: DEFAULT_VOICE_BUS_DB,
+	BUS_UI: DEFAULT_UI_BUS_DB,
+}
+
 const NORMAL_LPF_HZ := 20500.0
 const PAUSE_LPF_HZ := 1200.0
 const CRITICAL_LPF_HZ := 900.0
@@ -702,6 +710,48 @@ func set_bus_volume_linear(bus_name: StringName, linear_value: float) -> void:
 		AudioServer.set_bus_volume_db(bus_idx, db)
 
 
+func set_bus_gain_normalized(bus_name: StringName, norm_0_to_1: float) -> void:
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx == -1:
+		return
+	var clamped: float = clampf(norm_0_to_1, 0.0, 1.0)
+	if clamped <= 0.0001:
+		AudioServer.set_bus_mute(bus_idx, true)
+		AudioServer.set_bus_volume_db(bus_idx, SILENT_DB)
+		if bus_name == BUS_MUSIC:
+			_music_muted_by_user = true
+			_music_base_db = SILENT_DB
+		return
+
+	var base_default_db: float = float(_DEFAULT_BUS_DB.get(bus_name, 0.0))
+	var gain_db: float = base_default_db + linear_to_db(clamped)
+	AudioServer.set_bus_mute(bus_idx, false)
+	if bus_name == BUS_MUSIC:
+		_music_muted_by_user = false
+		_music_base_db = gain_db
+		AudioServer.set_bus_volume_db(bus_idx, _music_base_db + _current_music_duck_db)
+	else:
+		AudioServer.set_bus_volume_db(bus_idx, gain_db)
+
+
+func set_bus_muted(bus_name: StringName, muted: bool) -> void:
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx == -1:
+		return
+	AudioServer.set_bus_mute(bus_idx, muted)
+	if bus_name == BUS_MUSIC:
+		_music_muted_by_user = muted
+		if not muted:
+			AudioServer.set_bus_volume_db(bus_idx, _music_base_db + _current_music_duck_db)
+
+
+func is_bus_muted(bus_name: StringName) -> bool:
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx == -1:
+		return false
+	return AudioServer.is_bus_mute(bus_idx)
+
+
 # =============================================================================
 # Inicialização Self-Healing de Buses e Players
 # =============================================================================
@@ -1102,6 +1152,13 @@ func _sync_scene_context() -> void:
 		_stop_heartbeat()
 		play_bgm(&"bgm_victory")
 		_start_ambience(&"amb_moenda")
+	elif scene_path.ends_with("defeat_screen.tscn"):
+		_boss_music_active = false
+		_was_critical_hp = false
+		_stop_ambience()
+		_stop_heartbeat()
+		stop_bgm(0.45)
+		play_sfx(&"player_defeat")
 	elif scene_path.contains("/levels/") or scene_path.contains("fase_"):
 		_boss_music_active = false
 		_stop_ambience()
@@ -1193,7 +1250,7 @@ func _update_dynamic_dsp(delta: float) -> void:
 		_bgm_b.pitch_scale = _current_music_pitch
 	if _music_lpf != null:
 		_music_lpf.cutoff_hz = _current_lpf_hz
-	if _music_bus_idx != -1 and not _music_muted_by_user:
+	if _music_bus_idx != -1 and not _music_muted_by_user and not AudioServer.is_bus_mute(_music_bus_idx):
 		AudioServer.set_bus_volume_db(_music_bus_idx, _music_base_db + _current_music_duck_db)
 
 	if want_heartbeat:
