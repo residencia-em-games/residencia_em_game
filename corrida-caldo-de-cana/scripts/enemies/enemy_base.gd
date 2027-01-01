@@ -226,7 +226,11 @@ func _disable_combat_collisions() -> void:
 
 func _award_score(points: int) -> void:
 	var gm := get_node_or_null("/root/GameManager")
-	if gm and gm.has_method("add_score"):
+	# ALTERADO (combo): se o GameManager tem add_kill_score, usa ele (conta o combo).
+	# Se não tiver, cai no add_score de antes.
+	if gm and gm.has_method("add_kill_score"):
+		gm.add_kill_score(points)
+	elif gm and gm.has_method("add_score"):
 		gm.add_score(points)
 
 

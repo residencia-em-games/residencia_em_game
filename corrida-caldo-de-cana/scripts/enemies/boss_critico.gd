@@ -13,6 +13,15 @@ const ATTACK_SEQUENCE: Array[AttackType] = [
 	AttackType.SHOCKWAVE,
 ]
 
+# NOVO (chefe): ordem dos ataques na fase 2 (Fúria). Começa pela onda e repete a investida,
+# então o jogador não consegue decorar o padrão da fase 1.
+const ATTACK_SEQUENCE_FURIA: Array[AttackType] = [
+	AttackType.SHOCKWAVE,
+	AttackType.CHARGE,
+	AttackType.THROW_PLATES,
+	AttackType.CHARGE,
+]
+
 @export var max_hp: int = 15
 @export var activation_range: float = 1050.0
 @export var telegraph_duration: float = 0.5
@@ -34,6 +43,7 @@ var _charge_elapsed: float = 0.0
 var _plates_thrown: int = 0
 var _plate_burst_timer: float = 0.0
 var _shockwave_emitted: bool = false
+var _phase: int = 1 # NOVO (chefe): 1 = normal, 2 = Fúria (abaixo de 50% da vida)
 
 @onready var telegraph_label: Label = $TelegraphLabel
 @onready var plate_origin: Marker2D = $PlateOrigin
@@ -135,17 +145,49 @@ func take_damage(amount: int = 1) -> void:
 	if hp > 0:
 		_play_audio_sfx(&"pastel_hit", SFX_HIT_PATH)
 	_trigger_hit_flash()
+
+	# NOVO (chefe): na metade da vida (ou menos) ele entra na fase 2.
+	# Fica ANTES do _notify_boss_hp para o HUD já receber a fase nova.
+	if _phase == 1 and hp > 0 and hp * 2 <= max_hp:
+		_enter_phase_2()
+
 	_notify_boss_hp()
 
 	if hp <= 0:
 		_defeat_boss()
 
 
+# NOVO (chefe): muda os números do chefe para ele ficar mais agressivo
+func _enter_phase_2() -> void:
+	_phase = 2
+	telegraph_duration = 0.3 # avisa menos tempo antes de atacar (era 0.5)
+	recover_duration = 0.4 # descansa menos entre os ataques (era 0.65)
+	charge_speed *= 1.25 # investida mais rápida
+	plate_count += 2 # joga 2 pratos a mais
+	_next_attack_index = 0 # recomeça a lista nova de ataques
+
+	# pinta só o sprite de vermelho (o visual_pivot é usado pelo flash de dano)
+	if sprite != null:
+		sprite.modulate = Color(1.0, 0.7, 0.7, 1.0)
+
+	_play_audio_voice(&"boss_intro", true) # reaproveita a voz do chefe como "grito" da fúria
+
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and gm.has_method("notify_boss_phase"):
+		gm.notify_boss_phase(2)
+
+
 func _begin_next_telegraph() -> void:
 	if state == State.DEFEATED:
 		return
-	_pending_attack = ATTACK_SEQUENCE[_next_attack_index]
-	_next_attack_index = (_next_attack_index + 1) % ATTACK_SEQUENCE.size()
+
+	# ALTERADO (chefe): escolhe a lista de ataques conforme a fase (antes usava só ATTACK_SEQUENCE)
+	var sequence: Array[AttackType] = ATTACK_SEQUENCE
+	if _phase == 2:
+		sequence = ATTACK_SEQUENCE_FURIA
+
+	_pending_attack = sequence[_next_attack_index]
+	_next_attack_index = (_next_attack_index + 1) % sequence.size()
 	state = State.TELEGRAPH
 	_state_timer = telegraph_duration
 	_face_player(_get_player())
