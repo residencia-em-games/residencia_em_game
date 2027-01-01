@@ -2,6 +2,7 @@ extends Area2D
 
 const OUTLINE_COLOR := Color(0.10, 0.12, 0.14, 1.0)
 
+@export var checkpoint_id: int = 1
 @export var sprite_path: String = "res://assets/sprites/orelhao.png"
 @export var sfx_path: String = "res://assets/audio/sfx_checkpoint.wav"
 @export var inactive_color: Color = Color(0.88, 0.24, 0.20, 1.0)
@@ -60,12 +61,13 @@ func _on_draw_indicator() -> void:
 func _on_body_entered(_body: Node2D) -> void:
 	if _activated:
 		return
+	# Checkpoint antigo nao sobrescreve um mais avancado ja ativado.
+	if not GameManager.set_checkpoint(global_position, checkpoint_id):
+		return
 	_activated = true
 	_pulse_time = 0.0
 	_light_indicator.queue_redraw()
 	_play_status_animation()
-
-	GameManager.set_checkpoint(global_position)
 	var am: Node = get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method("play_sfx"):
 		am.play_sfx(&"checkpoint_orelhao")

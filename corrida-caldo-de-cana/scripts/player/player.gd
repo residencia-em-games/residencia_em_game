@@ -185,6 +185,14 @@ func respawn_at(target_position: Vector2) -> void:
 	global_position = target_position
 	velocity = Vector2.ZERO
 	_reset_motion_state()
+	# Respawn protegido: 2s de invencibilidade e camera ja enquadrada.
+	grant_invincibility(2.0)
+	if _camera != null:
+		_camera.reset_smoothing()
+
+
+func grant_invincibility(duration: float) -> void:
+	_invincibility_timer = maxf(_invincibility_timer, duration)
 
 
 func _on_player_died() -> void:
@@ -207,6 +215,7 @@ func _reset_motion_state() -> void:
 	_visuals.scale = Vector2.ONE
 	_visuals.rotation = 0.0
 	_run_dust.emitting = false
+	_visuals.modulate.a = 1.0
 	_clear_all_drop_exceptions()
 
 

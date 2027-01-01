@@ -12,6 +12,7 @@ signal boss_hp_changed(hp: int, max_hp: int)
 signal boss_defeated()
 signal grenades_changed(count: int)
 signal time_up() # NOVO: avisa que o relógio chegou a 12h00
+signal checkpoint_activated(pos: Vector2, checkpoint_id: int)
 
 const MAX_GRENADES := 2 
 const MAX_HP_DEFAULT := 5
@@ -71,6 +72,8 @@ var grenades: int = 0
 var _last_scene_id: int = 0
 var _player_ref: WeakRef = null
 var time_is_up: bool = false
+var _checkpoint_id: int = -1
+var _snapshot: Dictionary = {}
 
 
 func _ready() -> void:
@@ -171,26 +174,69 @@ func get_speed_multiplier() -> float:
 		return TURBO_MULTIPLIER
 	return 1.0
 
-func set_checkpoint(pos: Vector2) -> void:
+func set_checkpoint(pos: Vector2, checkpoint_id: int = 0) -> bool:
+	# Ordem entre checkpoints: voltar andando nao sobrescreve progresso.
+	if checkpoint_id <= _checkpoint_id:
+		return false
+	_checkpoint_id = checkpoint_id
 	respawn_position = pos
 	has_checkpoint = true
+	# Snapshot leve: morrer nao cura. Piso de 2 HP evita loop impossivel
+	# com 1 HP e sem cura alcancavel (consumiveis nao sao rastreados).
+	_snapshot = {
+		"hp": clampi(maxi(hp, 2), 1, max_hp),
+		"grenades": grenades,
+		"score": score,
+	}
+	checkpoint_activated.emit(pos, checkpoint_id)
+	return true
+
+
+func reset_level_state() -> void:
+	# Chamado ao carregar cada fase: checkpoint/snapshot nao vazam entre fases.
+	has_checkpoint = false
+	_checkpoint_id = -1
+	_snapshot = {}
+	respawn_position = Vector2.ZERO
+	initial_spawn_position = Vector2.ZERO
 
 
 func respawn_player() -> void:
-	if hp <= 0:
+	if not _snapshot.is_empty():
+		# Tentativa identica do trecho: HP/granadas/score do checkpoint.
+		hp = clampi(maxi(1, int(_snapshot.get("hp", max_hp))), 1, max_hp)
+		grenades = int(_snapshot.get("grenades", grenades))
+		score = int(_snapshot.get("score", score))
+		grenades_changed.emit(grenades)
+		score_changed.emit(score)
+	elif hp <= 0:
+		# Morte antes do primeiro checkpoint: volta ao spawn com HP cheio.
 		hp = max_hp
-		health_changed.emit(hp, max_hp)
+	health_changed.emit(hp, max_hp)
+
+	_reset_world_on_respawn()
 
 	var player := _find_player()
 	if player != null:
+		var target := Vector2.ZERO
 		if has_checkpoint:
-			player.global_position = respawn_position
+			target = respawn_position
 		elif initial_spawn_position != Vector2.ZERO:
-			player.global_position = initial_spawn_position
+			target = initial_spawn_position
 		elif respawn_position != Vector2.ZERO:
-			player.global_position = respawn_position
-		if "velocity" in player:
-			player.velocity = Vector2.ZERO
+			target = respawn_position
+		if target != Vector2.ZERO:
+			if player.has_method("respawn_at"):
+				player.respawn_at(target)
+			else:
+				player.global_position = target
+				if "velocity" in player:
+					player.velocity = Vector2.ZERO
+
+
+func _reset_world_on_respawn() -> void:
+	# Implementado no bloco de respawn de mundo; aqui apenas o gancho.
+	pass
 
 
 func complete_level() -> void:
@@ -252,6 +298,8 @@ func _reset_run_state() -> void:
 	respawn_position = Vector2.ZERO
 	initial_spawn_position = Vector2.ZERO
 	has_checkpoint = false
+	_checkpoint_id = -1
+	_snapshot = {}
 	level_elapsed_time = 0.0
 	total_elapsed_time = 0.0
 	last_time_bonus = 0
