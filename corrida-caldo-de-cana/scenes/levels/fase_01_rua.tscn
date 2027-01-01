@@ -14,6 +14,17 @@
 [ext_resource type="PackedScene" uid="uid://d0uu7fqywmtsr" path="res://scenes/enemies/inimigo_crianca.tscn" id="12_4yrj8"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="13_player"]
 [ext_resource type="PackedScene" uid="uid://qc40d5uelky7" path="res://scenes/ui/hud.tscn" id="14_hud"]
+[ext_resource type="PackedScene" path="res://scenes/items/item_guarana.tscn" id="15_guarana"]
+[ext_resource type="PackedScene" path="res://scenes/ui/tutorial_prompt.tscn" id="16_tutorial"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_prompt_240"]
+size = Vector2(240, 220)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_prompt_200"]
+size = Vector2(200, 220)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_prompt_180"]
+size = Vector2(180, 220)
 
 [node name="Fase01Rua" type="Node2D" unique_id=846036144]
 script = ExtResource("1_ctrl")
@@ -82,6 +93,9 @@ position = Vector2(1600, 488)
 [node name="ItemCaldoDeCana2" parent="Items" unique_id=341576148 instance=ExtResource("10_0hacv")]
 position = Vector2(4032, 488)
 
+[node name="ItemGuaranaTutorial" parent="Items" instance=ExtResource("15_guarana")]
+position = Vector2(2140, 612)
+
 [node name="Enemies" type="Node2D" parent="." unique_id=629836351]
 
 [node name="InimigoBasico" parent="Enemies" unique_id=2048189018 instance=ExtResource("11_basico")]
@@ -92,9 +106,6 @@ position = Vector2(1856, 608)
 
 [node name="InimigoBasico3" parent="Enemies" unique_id=2107382000 instance=ExtResource("11_basico")]
 position = Vector2(2240, 480)
-
-[node name="InimigoBasico4" parent="Enemies" unique_id=347643175 instance=ExtResource("11_basico")]
-position = Vector2(2496, 608)
 
 [node name="InimigoBasico5" parent="Enemies" unique_id=853755832 instance=ExtResource("11_basico")]
 position = Vector2(3424, 544)
@@ -130,3 +141,49 @@ position = Vector2(4739, 608)
 position = Vector2(160, 608)
 
 [node name="HUD" parent="." unique_id=1459358552 instance=ExtResource("14_hud")]
+
+[node name="Tutorial" type="Node2D" parent="."]
+
+[node name="PromptMover" parent="Tutorial" instance=ExtResource("16_tutorial")]
+position = Vector2(320, 608)
+prompt_text = "A/D ou ←/→ — andar"
+action_names = PackedStringArray("move_left", "move_right")
+required_uses = 1
+
+[node name="PromptAtirar" parent="Tutorial" instance=ExtResource("16_tutorial")]
+position = Vector2(620, 608)
+prompt_text = "J / clique — arremessar pastel"
+action_names = PackedStringArray("shoot")
+required_uses = 2
+
+[node name="PromptPular" parent="Tutorial" instance=ExtResource("16_tutorial")]
+position = Vector2(1088, 608)
+prompt_text = "Espaço — pular"
+action_names = PackedStringArray("jump")
+required_uses = 1
+
+[node name="PromptMirarCima" parent="Tutorial" instance=ExtResource("16_tutorial")]
+position = Vector2(1980, 608)
+prompt_text = "W + J — mirar para cima"
+action_names = PackedStringArray("shoot")
+required_uses = 1
+require_aim_up = true
+
+[node name="PromptGranada" parent="Tutorial" instance=ExtResource("16_tutorial")]
+position = Vector2(2180, 608)
+prompt_text = "K / botão direito — granada"
+action_names = PackedStringArray("granada")
+required_uses = 1
+require_grenade = true
+
+[node name="CollisionShape2D" parent="Tutorial/PromptAtirar" index="1"]
+shape = SubResource("RectangleShape2D_prompt_240")
+
+[node name="CollisionShape2D" parent="Tutorial/PromptPular" index="1"]
+shape = SubResource("RectangleShape2D_prompt_200")
+
+[node name="CollisionShape2D" parent="Tutorial/PromptMirarCima" index="1"]
+shape = SubResource("RectangleShape2D_prompt_180")
+
+[node name="CollisionShape2D" parent="Tutorial/PromptGranada" index="1"]
+shape = SubResource("RectangleShape2D_prompt_180")
