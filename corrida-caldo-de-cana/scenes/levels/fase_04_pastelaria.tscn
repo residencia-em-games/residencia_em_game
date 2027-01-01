@@ -130,6 +130,7 @@ vertical_alignment = 1
 
 [node name="CheckpointOrelhao_1" parent="Checkpoints" unique_id=1926248572 instance=ExtResource("8_orelhao")]
 position = Vector2(2048, 576)
+checkpoint_id = 1
 
 [node name="Items" type="Node2D" parent="." unique_id=1752140352]
 
@@ -175,9 +176,6 @@ position = Vector2(1024, 608)
 [node name="FamintoRapido2" parent="Enemies" unique_id=681312080 instance=ExtResource("14_kj4an")]
 position = Vector2(1792, 608)
 
-[node name="FamintoTiozao" parent="Enemies" unique_id=694250593 instance=ExtResource("15_6w32j")]
-position = Vector2(824, 608)
-
 [node name="FamintoTiozao2" parent="Enemies" unique_id=1103213876 instance=ExtResource("15_6w32j")]
 position = Vector2(1276, 608)
 
@@ -185,3 +183,29 @@ position = Vector2(1276, 608)
 position = Vector2(160, 608)
 
 [node name="HUD" parent="." unique_id=970823475 instance=ExtResource("16_hud")]
+
+[node name="LabelObjetivoArena" type="Label" parent="Environment"]
+offset_left = 1950.0
+offset_top = 500.0
+offset_right = 2370.0
+offset_bottom = 544.0
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Derrote o Crítico para liberar a moenda"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArenaHintLabel" type="Label" parent="Environment"]
+offset_left = 2620.0
+offset_top = 300.0
+offset_right = 3140.0
+offset_bottom = 344.0
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Mesas e toldo são plataforma"
+horizontal_alignment = 1
+vertical_alignment = 1

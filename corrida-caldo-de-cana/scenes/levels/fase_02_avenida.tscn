@@ -100,20 +100,22 @@ position = Vector2(6880, 544)
 
 [node name="CheckpointOrelhao_1" parent="Checkpoints" unique_id=1845551263 instance=ExtResource("9_orelhao")]
 position = Vector2(2368, 576)
+checkpoint_id = 1
 
 [node name="CheckpointOrelhao_2" parent="Checkpoints" unique_id=2087746490 instance=ExtResource("9_orelhao")]
 position = Vector2(4352, 576)
+checkpoint_id = 2
 
 [node name="Items" type="Node2D" parent="." unique_id=1567840371]
 
 [node name="ItemGuarana" parent="Items" unique_id=1319190902 instance=ExtResource("10_guarana")]
-position = Vector2(2700, 488)
+position = Vector2(2620, 612)
 
 [node name="ItemBandejaExtra_1" parent="Items" unique_id=1658578386 instance=ExtResource("11_bandeja")]
 position = Vector2(1728, 484)
 
 [node name="ItemCaldoDeCana2" parent="Items" unique_id=537047203 instance=ExtResource("11_7glhd")]
-position = Vector2(3456, 612)
+position = Vector2(3648, 612)
 
 [node name="ItemCaldoDeCana" parent="Items" unique_id=38126215 instance=ExtResource("11_7glhd")]
 position = Vector2(5056, 408)
@@ -121,10 +123,13 @@ position = Vector2(5056, 408)
 [node name="ItemBandejaExtra_2" parent="Items" unique_id=1363476558 instance=ExtResource("11_bandeja")]
 position = Vector2(5760, 612)
 
+[node name="ItemCaldoPreTiozao" parent="Items" instance=ExtResource("11_7glhd")]
+position = Vector2(4480, 612)
+
 [node name="Enemies" type="Node2D" parent="." unique_id=1789787160]
 
 [node name="FamintoRapido" parent="Enemies" unique_id=416609234 instance=ExtResource("11_l4nvj")]
-position = Vector2(3200, 608)
+position = Vector2(3520, 608)
 
 [node name="FamintoRapido2" parent="Enemies" unique_id=1122710946 instance=ExtResource("11_l4nvj")]
 position = Vector2(5248, 608)
@@ -166,13 +171,13 @@ position = Vector2(6080, 480)
 position = Vector2(6208, 608)
 
 [node name="FamintoCrianca" parent="Enemies" unique_id=47321276 instance=ExtResource("13_7glhd")]
-position = Vector2(2400, 608)
+position = Vector2(2820, 608)
 
 [node name="FamintoCrianca2" parent="Enemies" unique_id=114515467 instance=ExtResource("13_7glhd")]
-position = Vector2(2460, 608)
+position = Vector2(2880, 608)
 
 [node name="FamintoCrianca3" parent="Enemies" unique_id=1524895769 instance=ExtResource("13_7glhd")]
-position = Vector2(2520, 608)
+position = Vector2(2940, 608)
 
 [node name="FamintoCrianca4" parent="Enemies" unique_id=1699328130 instance=ExtResource("13_7glhd")]
 position = Vector2(5000, 608)
@@ -184,7 +189,7 @@ position = Vector2(5060, 608)
 position = Vector2(5120, 608)
 
 [node name="FamintoTiozao" parent="Enemies" unique_id=694250593 instance=ExtResource("14_rwqc7")]
-position = Vector2(4400, 608)
+position = Vector2(4880, 608)
 
 [node name="FamintoTiozao2" parent="Enemies" unique_id=948593508 instance=ExtResource("14_rwqc7")]
 position = Vector2(5750, 608)
@@ -193,3 +198,16 @@ position = Vector2(5750, 608)
 position = Vector2(160, 608)
 
 [node name="HUD" parent="." unique_id=2097188294 instance=ExtResource("16_hud")]
+
+[node name="LabelSubirCarro" type="Label" parent="Environment"]
+offset_left = 814.0
+offset_top = 446.0
+offset_right = 1234.0
+offset_bottom = 490.0
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "↑ subir"
+horizontal_alignment = 1
+vertical_alignment = 1

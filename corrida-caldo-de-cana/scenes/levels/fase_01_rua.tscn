@@ -81,6 +81,11 @@ position = Vector2(5344, 544)
 
 [node name="CheckpointOrelhao_1" parent="Checkpoints" unique_id=354960664 instance=ExtResource("8_orelhao")]
 position = Vector2(2752, 576)
+checkpoint_id = 1
+
+[node name="CheckpointOrelhao_2" parent="Checkpoints" instance=ExtResource("8_orelhao")]
+position = Vector2(4032, 576)
+checkpoint_id = 2
 
 [node name="Items" type="Node2D" parent="." unique_id=962168812]
 
@@ -92,6 +97,9 @@ position = Vector2(1600, 488)
 
 [node name="ItemCaldoDeCana2" parent="Items" unique_id=341576148 instance=ExtResource("10_0hacv")]
 position = Vector2(4032, 488)
+
+[node name="ItemCaldoPosBuraco" parent="Items" instance=ExtResource("10_0hacv")]
+position = Vector2(3904, 612)
 
 [node name="ItemGuaranaTutorial" parent="Items" instance=ExtResource("15_guarana")]
 position = Vector2(2140, 612)
@@ -111,7 +119,7 @@ position = Vector2(2240, 480)
 position = Vector2(3424, 544)
 
 [node name="InimigoBasico6" parent="Enemies" unique_id=2025246906 instance=ExtResource("11_basico")]
-position = Vector2(4160, 608)
+position = Vector2(4544, 608)
 
 [node name="InimigoBasico7" parent="Enemies" unique_id=1558880119 instance=ExtResource("11_basico")]
 position = Vector2(4736, 480)
@@ -187,3 +195,11 @@ shape = SubResource("RectangleShape2D_prompt_180")
 
 [node name="CollisionShape2D" parent="Tutorial/PromptGranada" index="1"]
 shape = SubResource("RectangleShape2D_prompt_180")
+
+[node name="FaixaAlertaBuraco" type="ColorRect" parent="Environment"]
+offset_left = 3584.0
+offset_top = 628.0
+offset_right = 3648.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.95, 0.75, 0.15, 0.9)

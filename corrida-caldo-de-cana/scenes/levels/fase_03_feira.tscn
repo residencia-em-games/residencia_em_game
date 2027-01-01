@@ -132,9 +132,11 @@ position = Vector2(7392, 544)
 
 [node name="CheckpointOrelhao_1" parent="Checkpoints" unique_id=1973641393 instance=ExtResource("9_orelhao")]
 position = Vector2(2752, 576)
+checkpoint_id = 1
 
 [node name="CheckpointOrelhao_2" parent="Checkpoints" unique_id=662815473 instance=ExtResource("9_orelhao")]
 position = Vector2(5056, 576)
+checkpoint_id = 2
 
 [node name="Items" type="Node2D" parent="." unique_id=1650998440]
 
@@ -168,13 +170,13 @@ position = Vector2(1792, 480)
 position = Vector2(2560, 608)
 
 [node name="InimigoBasico4" parent="Enemies" unique_id=1709236485 instance=ExtResource("12_basico")]
-position = Vector2(3072, 608)
+position = Vector2(3200, 608)
 
 [node name="InimigoBasico5" parent="Enemies" unique_id=1334084757 instance=ExtResource("12_basico")]
 position = Vector2(4288, 480)
 
 [node name="InimigoBasico6" parent="Enemies" unique_id=1668431059 instance=ExtResource("12_basico")]
-position = Vector2(4736, 608)
+position = Vector2(4608, 608)
 
 [node name="InimigoBasico7" parent="Enemies" unique_id=111715609 instance=ExtResource("12_basico")]
 position = Vector2(6464, 480)
@@ -234,3 +236,16 @@ position = Vector2(6400, 608)
 position = Vector2(160, 608)
 
 [node name="HUD" parent="." unique_id=336335126 instance=ExtResource("16_hud")]
+
+[node name="LabelRotaSeca" type="Label" parent="Environment"]
+offset_left = 3438.0
+offset_top = 470.0
+offset_right = 3858.0
+offset_bottom = 514.0
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "↑ rota seca"
+horizontal_alignment = 1
+vertical_alignment = 1
