@@ -235,8 +235,15 @@ func respawn_player() -> void:
 
 
 func _reset_world_on_respawn() -> void:
-	# Implementado no bloco de respawn de mundo; aqui apenas o gancho.
-	pass
+	# Tentativa identica: inimigos vivos voltam a origem em patrulha e
+	# nenhum projetil inimigo sobrevive a morte do jogador.
+	var tree := get_tree()
+	if tree == null:
+		return
+	for enemy in tree.get_nodes_in_group("inimigos"):
+		if is_instance_valid(enemy) and enemy.has_method("reset_to_origin"):
+			enemy.reset_to_origin()
+	tree.call_group("enemy_projectiles", "queue_free")
 
 
 func complete_level() -> void:

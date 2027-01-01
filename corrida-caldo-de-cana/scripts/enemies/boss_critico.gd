@@ -34,6 +34,7 @@ var _charge_elapsed: float = 0.0
 var _plates_thrown: int = 0
 var _plate_burst_timer: float = 0.0
 var _shockwave_emitted: bool = false
+var _origin_position: Vector2 = Vector2.ZERO
 
 @onready var telegraph_label: Label = $TelegraphLabel
 @onready var plate_origin: Marker2D = $PlateOrigin
@@ -42,6 +43,7 @@ var _shockwave_emitted: bool = false
 
 func _ready() -> void:
 	_init_enemy(SPRITE_PATH, max_hp, 4, 4.0, true)
+	_origin_position = global_position
 	if telegraph_label:
 		telegraph_label.visible = false
 
@@ -253,3 +255,29 @@ func _face_player(player: Node2D) -> void:
 		_update_facing(dx)
 		if plate_origin:
 			plate_origin.position.x = absf(plate_origin.position.x) * facing_dir
+
+
+func reset_to_origin() -> void:
+	# Cada tentativa da arena comeca identica: boss inteiro, sequencia
+	# zerada, sem telegraph nem projeteis. So apos a arena ter ativado;
+	# morte no corredor nao mexe no boss, e boss derrotado nao volta.
+	if not _activated or state == State.DEFEATED:
+		return
+	hp = max_hp
+	global_position = _origin_position
+	velocity = Vector2.ZERO
+	state = State.IDLE
+	_next_attack_index = 0
+	_pending_attack = AttackType.CHARGE
+	_state_timer = 0.0
+	_charge_elapsed = 0.0
+	_plates_thrown = 0
+	_plate_burst_timer = 0.0
+	_shockwave_emitted = false
+	_set_dash_dust(false)
+	if telegraph_label:
+		telegraph_label.visible = false
+	var tree := get_tree()
+	if tree != null:
+		tree.call_group("enemy_projectiles", "queue_free")
+	_notify_boss_hp()

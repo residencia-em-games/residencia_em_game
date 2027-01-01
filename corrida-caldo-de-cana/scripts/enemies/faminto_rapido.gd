@@ -15,6 +15,7 @@ enum State { WAIT, TELEGRAPH, DASH, COOLDOWN, SATISFIED }
 var state: State = State.WAIT
 var _state_timer: float = 0.0
 var _dash_elapsed: float = 0.0
+var _origin_position: Vector2 = Vector2.ZERO
 
 @onready var telegraph_label: Label = $TelegraphLabel
 
@@ -22,6 +23,7 @@ var _dash_elapsed: float = 0.0
 func _ready() -> void:
 	var resolved_path: String = "res://assets/sprites/sheets/motoboy_sheet.png" if sprite_path == "res://assets/sprites/faminto_rapido.png" else sprite_path
 	_init_enemy(resolved_path, max_hp, 4, 4.0, true)
+	_origin_position = global_position
 	if telegraph_label:
 		telegraph_label.visible = false
 
@@ -143,3 +145,16 @@ func _become_satisfied() -> void:
 	if telegraph_label:
 		telegraph_label.visible = false
 	_play_satisfied_fade(score_value)
+
+
+func reset_to_origin() -> void:
+	if state == State.SATISFIED or is_defeated:
+		return
+	global_position = _origin_position
+	velocity = Vector2.ZERO
+	state = State.WAIT
+	_state_timer = 0.0
+	_dash_elapsed = 0.0
+	_set_dash_dust(false)
+	if telegraph_label:
+		telegraph_label.visible = false

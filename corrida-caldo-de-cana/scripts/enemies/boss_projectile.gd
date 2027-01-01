@@ -27,6 +27,7 @@ var _anim_timer: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("enemy_projectiles")
 	if collision_shape and collision_shape.shape:
 		collision_shape.shape = collision_shape.shape.duplicate()
 	body_entered.connect(_on_body_entered)

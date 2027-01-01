@@ -139,3 +139,15 @@ func _can_detect(player: Node2D, range_px: float) -> bool:
 	# e inimigo em plataforma nao detecta quem esta no chao (dy > 96px).
 	return global_position.distance_to(player.global_position) <= range_px \
 		and absf(player.global_position.y - global_position.y) <= max_vertical_detect
+
+
+func reset_to_origin() -> void:
+	if state == State.SATISFIED or is_defeated:
+		return
+	global_position = _origin_position
+	velocity = Vector2.ZERO
+	state = State.PATROL
+	_deaggro_timer = 0.0
+	_timer_garrafa = intervalo_garrafa
+	_patrol_dir = -1.0
+	_update_facing(_patrol_dir)

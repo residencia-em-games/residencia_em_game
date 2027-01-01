@@ -12,6 +12,7 @@ extends "res://scripts/levels/level_controller.gd"
 @export var boss_path: NodePath = ^"Enemies/BossCritico"
 @export var level_exit_path: NodePath = ^"Environment/LevelExit"
 @export var exit_prompt_path: NodePath = ^"Environment/ExitPromptLabel"
+@export var arena_hint_path: NodePath = ^"Environment/ArenaHintLabel"
 
 var _arena_locked: bool = false
 var _exit_unlocked: bool = false
@@ -21,6 +22,8 @@ var _exit_unlocked: bool = false
 @onready var _boss: Node = get_node_or_null(boss_path)
 @onready var _level_exit: Area2D = get_node_or_null(level_exit_path) as Area2D
 @onready var _exit_prompt: Label = get_node_or_null(exit_prompt_path) as Label
+@onready var _arena_hint: Label = get_node_or_null(arena_hint_path) as Label
+var _hint_tween: Tween = null
 
 
 func _ready() -> void:
@@ -34,9 +37,14 @@ func _ready() -> void:
 	if _arena_trigger != null and not _arena_trigger.body_entered.is_connected(_on_arena_trigger_body_entered):
 		_arena_trigger.body_entered.connect(_on_arena_trigger_body_entered)
 
+	if _arena_hint != null:
+		_arena_hint.visible = false
+
 	var gm := get_node_or_null("/root/GameManager")
 	if gm != null and gm.has_signal("boss_defeated") and not gm.boss_defeated.is_connected(_on_boss_defeated):
 		gm.boss_defeated.connect(_on_boss_defeated)
+	if gm != null and gm.has_signal("player_died") and not gm.player_died.is_connected(_on_player_died_arena):
+		gm.player_died.connect(_on_player_died_arena)
 
 
 func _on_arena_trigger_body_entered(body: Node2D) -> void:
@@ -52,12 +60,33 @@ func _on_arena_trigger_body_entered(body: Node2D) -> void:
 
 	var gm := get_node_or_null("/root/GameManager")
 	if gm != null and gm.has_method("set_checkpoint"):
-		gm.set_checkpoint(arena_checkpoint_pos)
+		gm.set_checkpoint(arena_checkpoint_pos, 2)
 
 	_setup_arena_gate(true)
 
 	if _boss != null and _boss.has_method("activate_boss"):
 		_boss.activate_boss()
+
+	_show_arena_hint()
+
+
+func _on_player_died_arena() -> void:
+	# Nova tentativa da arena: recurso volta a ser comunicado.
+	if _arena_locked and not _exit_unlocked:
+		_show_arena_hint()
+
+
+func _show_arena_hint() -> void:
+	if _arena_hint == null:
+		return
+	if _hint_tween != null and _hint_tween.is_valid():
+		_hint_tween.kill()
+	_arena_hint.visible = true
+	_arena_hint.modulate.a = 1.0
+	_hint_tween = create_tween()
+	_hint_tween.tween_interval(4.0)
+	_hint_tween.tween_property(_arena_hint, "modulate:a", 0.0, 0.5)
+	_hint_tween.tween_callback(func() -> void: _arena_hint.visible = false)
 
 
 func _on_boss_defeated() -> void:
