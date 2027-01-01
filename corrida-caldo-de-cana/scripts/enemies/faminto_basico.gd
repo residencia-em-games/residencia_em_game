@@ -14,7 +14,10 @@ const SPRITE_SHEET_MAP := {
 @export var patrol_speed: float = 72.0
 @export var patrol_range: float = 110.0
 @export var max_hp: int = 2
-@export var detection_range: float = 820.0
+@export var detection_range: float = 420.0
+@export var max_vertical_detect: float = 96.0
+@export var deaggro_range: float = 760.0
+@export var deaggro_time: float = 2.0
 @export var score_value: int = 100
 @export var joga_garrafa: bool = false
 @export var intervalo_garrafa: float = 2.0
@@ -24,11 +27,14 @@ var state: State = State.PATROL
 var _patrol_origin_x: float = 0.0
 var _patrol_dir: float = -1.0
 var _timer_garrafa: float = 0.0
+var _deaggro_timer: float = 0.0
+var _origin_position: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	var resolved_path: String = SPRITE_SHEET_MAP.get(sprite_path, sprite_path)
 	_init_enemy(resolved_path, max_hp, 4, 4.0, false)
 	_patrol_origin_x = global_position.x
+	_origin_position = global_position
 	_update_facing(_patrol_dir)
 	_timer_garrafa = intervalo_garrafa
 
@@ -41,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	var player := _get_player()
 	
-	if joga_garrafa and player and global_position.distance_to(player.global_position) <= alcance_garrafa:
+	if joga_garrafa and player and _can_detect(player, alcance_garrafa):
 		_timer_garrafa -= delta
 		if _timer_garrafa <= 0.0:
 			_timer_garrafa = intervalo_garrafa
@@ -49,8 +55,9 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.PATROL:
-			if player and global_position.distance_to(player.global_position) <= detection_range:
+			if player and _can_detect(player, detection_range):
 				state = State.CHASE
+				_deaggro_timer = 0.0
 				if sprite_path.contains("crianca"):
 					_play_audio_voice(&"crianca_attack")
 			else:
@@ -70,7 +77,15 @@ func _physics_process(delta: float) -> void:
 
 		State.CHASE:
 			var target_vx := 0.0
-			if player:
+			if player and global_position.distance_to(player.global_position) > deaggro_range:
+				_deaggro_timer += delta
+				if _deaggro_timer >= deaggro_time:
+					state = State.PATROL
+					_deaggro_timer = 0.0
+					velocity.x = 0.0
+			else:
+				_deaggro_timer = 0.0
+			if state == State.CHASE and player:
 				var dx := player.global_position.x - global_position.x
 				if absf(dx) > 6.0:
 					_update_facing(dx)
@@ -117,3 +132,10 @@ func take_damage(amount: int = 1) -> void:
 func _become_satisfied() -> void:
 	state = State.SATISFIED
 	_play_satisfied_fade(score_value)
+
+
+func _can_detect(player: Node2D, range_px: float) -> bool:
+	# Design de niveis: o jogador ve a patrulha antes do chase (420px < meia tela)
+	# e inimigo em plataforma nao detecta quem esta no chao (dy > 96px).
+	return global_position.distance_to(player.global_position) <= range_px \
+		and absf(player.global_position.y - global_position.y) <= max_vertical_detect

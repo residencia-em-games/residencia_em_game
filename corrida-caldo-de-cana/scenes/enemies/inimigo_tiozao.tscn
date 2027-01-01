@@ -18,6 +18,7 @@ patrol_range = 80.0
 max_hp = 3
 score_value = 300
 joga_garrafa = true
+detection_range = 450.0
 intervalo_garrafa = 1.2
 sprite_path = "res://assets/sprites/faminto_tiozao.png"
 

@@ -149,7 +149,7 @@ position = Vector2(2560, 488)
 
 [node name="BossCritico" parent="Enemies" unique_id=297923716 instance=ExtResource("14_boss")]
 position = Vector2(3200, 576)
-activation_range = 850.0
+activation_range = 700.0
 
 [node name="InimigoBasico" parent="Enemies" unique_id=2048189018 instance=ExtResource("11_basico")]
 position = Vector2(640, 608)

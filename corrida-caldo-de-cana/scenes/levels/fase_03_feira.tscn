@@ -154,6 +154,7 @@ position = Vector2(1280, 488)
 position = Vector2(3968, 488)
 
 [node name="ItemCaldoDeCana3" parent="Items" unique_id=267435571 instance=ExtResource("11_qsxib")]
+position = Vector2(5600, 612)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=2090054645]
 
