@@ -6,12 +6,20 @@ const POWERUP_MAX_DURATION := 8.0
 const HUD_ANIM_FPS := 4.0
 const HUD_ANIM_FRAMES := 4
 const OPTIONS_PANEL_SCENE := "res://scenes/ui/options_panel.tscn"
+const BAR_BG := preload("res://resources/style_bar_bg.tres") # NOVO (combo): estilos das barras que já existem
+const BAR_GOLD := preload("res://resources/style_bar_gold.tres") # NOVO (combo)
 
 var _level_title: String = ""
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
 var _options_instance: Node = null
 
+# NOVO: elementos criados por código (não precisam mexer na cena hud.tscn)
+var _combo_label: Label = null # combo
+var _combo_bar: ProgressBar = null # combo
+var _boss_phase: int = 1 # chefe
+
+@onready var _root: Control = $Root # NOVO: os elementos novos são filhos do Root
 @onready var _cups_container: HBoxContainer = $Root/TopBar/HBox/LeftPanel/LeftBox/CupsContainer
 @onready var _powerup_box: Control = $Root/TopBar/HBox/PowerupBox
 @onready var _powerup_icon: TextureRect = $Root/TopBar/HBox/PowerupBox/PowerupRow/PowerupIcon
@@ -46,6 +54,11 @@ func _ready() -> void:
 	GameManager.boss_hp_changed.connect(_on_boss_hp_changed)
 	GameManager.boss_defeated.connect(_on_boss_defeated)
 
+	# NOVO: cria os elementos novos e escuta os sinais novos do GameManager
+	_build_combo_ui()
+	GameManager.combo_changed.connect(_on_combo_changed)
+	GameManager.boss_phase_changed.connect(_on_boss_phase_changed)
+
 	var init_hp: int = GameManager.hp if "hp" in GameManager else 5
 	var init_max_hp: int = GameManager.max_hp if "max_hp" in GameManager else 5
 	_on_health_changed(init_hp, init_max_hp)
@@ -64,6 +77,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	if _combo_bar.visible: # NOVO (combo): a barrinha mostra quanto tempo falta para o combo acabar
+		_combo_bar.value = GameManager.combo_timer
 	_anim_timer += delta
 	var frame_dur: float = 1.0 / HUD_ANIM_FPS
 	if _anim_timer < frame_dur:
@@ -187,8 +202,75 @@ func _on_boss_hp_changed(hp: int, max_hp: int) -> void:
 	_boss_container.visible = hp > 0
 	_boss_bar.max_value = maxf(1, max_hp)
 	_boss_bar.value = clampi(hp, 0, max_hp)
-	_boss_label.text = "CRÍTICO GASTRONÔMICO (%d / %d)" % [maxi(hp, 0), max_hp]
+	# ALTERADO (chefe): na fase 2 o nome ganha [FÚRIA]
+	var boss_name: String = "CRÍTICO GASTRONÔMICO"
+	if _boss_phase >= 2:
+		boss_name += " [FÚRIA]"
+	_boss_label.text = "%s (%d / %d)" % [boss_name, maxi(hp, 0), max_hp]
 
 
 func _on_boss_defeated() -> void:
 	_boss_container.visible = false
+	_boss_phase = 1
+
+
+# NOVO (chefe): quando o chefe entra na fase 2, a barra de vida fica avermelhada
+func _on_boss_phase_changed(phase: int) -> void:
+	_boss_phase = phase
+	if phase >= 2:
+		_boss_bar.modulate = Color(1.0, 0.6, 0.6, 1.0)
+	else:
+		# Reset do boss apos morte do jogador: barra volta a cor normal.
+		_boss_bar.modulate = Color.WHITE
+
+
+# NOVO (combo): cria o texto e a barrinha do combo, no canto direito, abaixo da barra de cima
+func _build_combo_ui() -> void:
+	_combo_label = Label.new()
+	_combo_label.add_theme_font_size_override("font_size", 30)
+	_combo_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_combo_label.add_theme_constant_override("outline_size", 6)
+	_combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_combo_label.visible = false
+	_root.add_child(_combo_label)
+	_combo_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_combo_label.offset_left = -260.0
+	_combo_label.offset_right = -24.0
+	_combo_label.offset_top = 160.0
+	_combo_label.offset_bottom = 200.0
+	_combo_label.pivot_offset = Vector2(236.0, 20.0) # o "pulinho" do texto cresce a partir do centro
+
+	_combo_bar = ProgressBar.new()
+	_combo_bar.max_value = GameManager.COMBO_WINDOW
+	_combo_bar.show_percentage = false
+	_combo_bar.add_theme_stylebox_override("background", BAR_BG)
+	_combo_bar.add_theme_stylebox_override("fill", BAR_GOLD)
+	_combo_bar.visible = false
+	_root.add_child(_combo_bar)
+	_combo_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_combo_bar.offset_left = -260.0
+	_combo_bar.offset_right = -24.0
+	_combo_bar.offset_top = 204.0
+	_combo_bar.offset_bottom = 218.0
+
+
+# NOVO (combo): o GameManager chama este sinal a cada faminto satisfeito e quando o combo acaba
+func _on_combo_changed(combo: int, multiplier: int) -> void:
+	_combo_label.visible = combo > 0
+	_combo_bar.visible = combo > 0
+	if combo <= 0:
+		return
+
+	_combo_label.text = "COMBO %d  x%d" % [combo, multiplier]
+
+	# a cor esquenta conforme o multiplicador sobe
+	var color := Color(0.97, 0.81, 0.27, 1.0)
+	if multiplier >= 4:
+		color = Color(1.0, 0.4, 0.35, 1.0)
+	elif multiplier == 3:
+		color = Color(1.0, 0.65, 0.25, 1.0)
+	_combo_label.add_theme_color_override("font_color", color)
+
+	# "pulinho": o texto aparece maior e volta ao tamanho normal
+	_combo_label.scale = Vector2(1.3, 1.3)
+	create_tween().tween_property(_combo_label, "scale", Vector2.ONE, 0.15)

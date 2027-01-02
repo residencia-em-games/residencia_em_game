@@ -12,9 +12,18 @@ signal boss_hp_changed(hp: int, max_hp: int)
 signal boss_defeated()
 signal grenades_changed(count: int)
 signal time_up() # NOVO: avisa que o relógio chegou a 12h00
+signal combo_changed(combo: int, multiplier: int) # NOVO (combo): o HUD escuta este sinal
+signal boss_phase_changed(phase: int) # NOVO (chefe): o HUD escuta este sinal
 signal checkpoint_activated(pos: Vector2, checkpoint_id: int)
 
-const MAX_GRENADES := 2 
+# NOVO (rank): script da tela de resultado que aparece ao fim de cada fase
+const LEVEL_RESULT_SCRIPT := "res://scripts/ui/level_result.gd"
+
+# NOVO (combo): regras do combo
+const COMBO_WINDOW := 3.0 # segundos para o próximo faminto satisfeito manter o combo vivo
+const COMBO_MAX_MULT := 4 # multiplicador máximo de pontos (x4)
+
+const MAX_GRENADES := 2
 const MAX_HP_DEFAULT := 5
 const TRIPLE_SHOT_DURATION := 8.0
 const TURBO_DURATION := 25.0
@@ -75,6 +84,16 @@ var time_is_up: bool = false
 var _checkpoint_id: int = -1
 var _snapshot: Dictionary = {}
 
+# NOVO (combo): estado do combo
+var combo_count: int = 0 # famintos satisfeitos em sequência, sem tomar dano
+var combo_timer: float = 0.0 # tempo que falta para o combo acabar
+
+# NOVO (rank): números da fase atual, usados para calcular o rank
+var level_start_score: int = 0
+var kills_level: int = 0
+var damage_taken_level: int = 0
+var max_combo_level: int = 0
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -93,6 +112,12 @@ func _process(delta: float) -> void:
 			time_is_up = true # NOVO
 			time_up.emit() # NOVO
 			game_over() # NOVO
+
+	# NOVO (combo): o combo vai acabando com o tempo
+	if combo_timer > 0.0:
+		combo_timer -= delta
+		if combo_timer <= 0.0:
+			_reset_combo()
 
 	if powerup_timer > 0.0:
 		powerup_timer = maxf(0.0, powerup_timer - delta)
@@ -133,6 +158,8 @@ func damage_player(amount: int = 1) -> void:
 	if amount <= 0 or hp <= 0 or is_completing_level:
 		return
 	hp = maxi(0, hp - amount)
+	damage_taken_level += 1 # NOVO (rank): conta quantas vezes o jogador foi atingido
+	_reset_combo() # NOVO (combo): tomar dano quebra o combo
 	health_changed.emit(hp, max_hp)
 	if hp == 0:
 		player_died.emit()
@@ -152,6 +179,38 @@ func add_score(points: int) -> void:
 		return
 	score = maxi(0, score + points)
 	score_changed.emit(score)
+
+
+# NOVO (combo): o inimigo chama esta função quando fica satisfeito (no lugar de add_score).
+# Conta o faminto satisfeito, sobe o combo e multiplica os pontos pelo multiplicador atual.
+func add_kill_score(points: int) -> void:
+	combo_count += 1
+	combo_timer = COMBO_WINDOW
+	kills_level += 1
+	max_combo_level = maxi(max_combo_level, combo_count)
+	combo_changed.emit(combo_count, get_combo_multiplier())
+
+	add_score(points * get_combo_multiplier())
+
+
+# NOVO (combo): 3 seguidos = x2, 6 seguidos = x3, 9 ou mais = x4
+func get_combo_multiplier() -> int:
+	if combo_count >= 9:
+		return COMBO_MAX_MULT
+	elif combo_count >= 6:
+		return 3
+	elif combo_count >= 3:
+		return 2
+	return 1
+
+
+# NOVO (combo): zera o combo e avisa o HUD
+func _reset_combo() -> void:
+	if combo_count == 0:
+		return
+	combo_count = 0
+	combo_timer = 0.0
+	combo_changed.emit(0, 1)
 
 
 func activate_triple_shot(duration: float = TRIPLE_SHOT_DURATION) -> void:
@@ -202,6 +261,9 @@ func reset_level_state() -> void:
 
 
 func respawn_player() -> void:
+	# Combo zera ao morrer (comportamento do Ryan: dano quebra o combo).
+	# Recorde/rank salvos (user://records.cfg) nao sao tocados pelo snapshot.
+	_reset_combo()
 	if not _snapshot.is_empty():
 		# Tentativa identica do trecho: HP/granadas/score do checkpoint.
 		hp = clampi(maxi(1, int(_snapshot.get("hp", max_hp))), 1, max_hp)
@@ -259,12 +321,39 @@ func complete_level() -> void:
 		powerup_timer = 0.0
 		powerup_changed.emit(false, 0.0)
 
+	# ALTERADO (rank): antes a próxima fase carregava aqui. Agora mostramos o resultado
+	# primeiro, e a tela chama _go_to_next_level() quando o jogador clica em Continuar.
+	call_deferred("_show_level_result")
+
+
+# NOVO (rank): cria a tela de resultado, entrega os números da fase e pausa o jogo
+func _show_level_result() -> void:
+	var result_script: GDScript = load(LEVEL_RESULT_SCRIPT)
+	var tela = result_script.new() # cria um CanvasLayer com o script da tela de resultado
+	tela.setup(
+		current_level_index,
+		String(LEVELS[current_level_index]["title"]),
+		level_elapsed_time,
+		float(LEVELS[current_level_index]["par_time"]),
+		damage_taken_level,
+		kills_level,
+		max_combo_level,
+		score - level_start_score
+	)
+	tela.continuar.connect(_go_to_next_level)
+	get_tree().current_scene.add_child(tela)
+	get_tree().paused = true
+
+
+# NOVO (rank): este é o código que antes ficava no fim do complete_level()
+func _go_to_next_level() -> void:
+	get_tree().paused = false
 	var next_index := current_level_index + 1
 	if next_index < LEVELS.size():
 		current_level_index = next_index
-		call_deferred("_load_scene", String(LEVELS[next_index]["path"]))
+		_load_scene(String(LEVELS[next_index]["path"]))
 	else:
-		call_deferred("_load_scene", VICTORY_SCENE)
+		_load_scene(VICTORY_SCENE)
 
 
 func notify_boss_hp(boss_hp: int, boss_max_hp: int) -> void:
@@ -273,6 +362,11 @@ func notify_boss_hp(boss_hp: int, boss_max_hp: int) -> void:
 
 func notify_boss_defeated() -> void:
 	boss_defeated.emit()
+
+
+# NOVO (chefe): o chefe avisa quando entra na fase 2 e o HUD reage
+func notify_boss_phase(phase: int) -> void:
+	boss_phase_changed.emit(phase)
 
 
 func get_current_level_info() -> Dictionary:
@@ -318,6 +412,7 @@ func _reset_run_state() -> void:
 	powerup_changed.emit(false, 0.0)
 	grenades = 0
 	grenades_changed.emit(0)
+	_reset_combo() # NOVO (combo)
 
 
 func _calculate_time_bonus(level_index: int, elapsed: float) -> int:
@@ -351,9 +446,14 @@ func _sync_current_scene() -> void:
 		is_level_active = true
 		is_completing_level = false
 		level_elapsed_time = 0.0
-		has_checkpoint = false
-		respawn_position = Vector2.ZERO
-		initial_spawn_position = Vector2.ZERO
+		reset_level_state()
+
+		# NOVO (rank e combo): zera os números da fase que está começando
+		level_start_score = score
+		kills_level = 0
+		damage_taken_level = 0
+		max_combo_level = 0
+		_reset_combo()
 
 		var player := _find_player()
 		if player != null:
